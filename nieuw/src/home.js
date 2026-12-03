@@ -7,11 +7,6 @@ const WORK = [
   { n:"Fosje", l:"fosje.com", s:"", img:"fosje", url:"https://fosje.com" },
   { n:"AI Merk Spiegel", l:"aimerkspiegel.nl", s:"Een merkaudit voor het moment dat een model meekiest.", img:"ai-merk-spiegel", url:"https://aimerkspiegel.nl" },
   { n:"Boek van jou", l:"binnenkort", s:"", img:"", url:"" },
-  { n:"Wat kost 2027 mij?", l:"lab", s:"Wat ben ik in 2027 meer of minder kwijt door besluiten van de overheid?", img:"lab-wat-kost-2027", url:"https://wat-kost-2027.netlify.app/" },
-  { n:"vanavond.", l:"lab", s:"Wat is er nieuw op mijn streamingdiensten, en past het bij mijn stemming?", img:"lab-vanavond", url:"https://vanavond-app.netlify.app/" },
-  { n:"Weet wat je eet", l:"lab", s:"Wat zit er écht in mijn boodschappen?", img:"essay-weet-wat-je-eet", url:"https://weet-wat-je-eet.netlify.app/" },
-  { n:"Bijtelling op je EV", l:"lab", s:"Elektrisch of benzine, wat kost mijn leaseauto echt?", img:"essay-even-uitrekenen", url:"https://bijtelling.netlify.app/" },
-  { n:"Salderings-calculator", l:"lab", s:"Wat ga ik betalen als de saldering stopt?", img:"essay-iedereen-had-dezelfde-vraag", url:"https://delightful-marshmallow-060092.netlify.app/" },
   { n:"Kemari®", l:"2020", s:"Sticky Bandits en Vazquez samen. Veertig specialisten, één ambitie.", img:"kemari", url:"/projecten/kemari" },
   { n:"Sticky Bandits", l:"2017", s:"Mijn eerste bureau. Vanuit Twente hielpen we internationale merken digitaal worden.", img:"sticky-bandits", url:"/projecten/sticky-bandits" },
 ];
@@ -116,7 +111,7 @@ function size(){ dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = i
   if (horiz){ const top = 74 + W * .132 * 2.9, bot = H - 216, bh = Math.max(120, bot - top); cx = W / 2; cy = top + bh / 2; pw = W * .8; ph = Math.min(bh * .94, pw * 1.02); step = pw + 12; }
   else { const bw = W * .58; cx = W * .71; cy = H / 2; pw = Math.min(bw * .8, H * .6 * 1.6); ph = pw / 1.6; step = ph + 26; }
   /* index: alle werk in een raster */
-  const cols = horiz ? 3 : 5, rows = Math.ceil(N / cols), padX = horiz ? 18 : Math.max(18, Math.min(40, W * .028)), top = horiz ? 78 : 104, bot = horiz ? 64 : 76, gap = horiz ? 10 : 18, lab = 30, ar = horiz ? 1.2 : 1.6;
+  const cols = horiz ? 2 : 4, rows = Math.ceil(N / cols), padX = horiz ? 18 : Math.max(18, Math.min(40, W * .028)), top = horiz ? 78 : 104, bot = horiz ? 64 : 76, gap = horiz ? 10 : 18, lab = 30, ar = horiz ? 1.2 : 1.6;
   let tw = (W - 2 * padX - gap * (cols - 1)) / cols, th = tw / ar; const avail = H - top - bot;
   if (rows * (th + lab + gap) - gap > avail){ th = (avail + gap) / rows - lab - gap; tw = th * ar; }
   const gw = cols * tw + (cols - 1) * gap, x0 = (W - gw) / 2, y0 = top + (avail - (rows * (th + lab + gap) - gap)) / 2;

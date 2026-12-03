@@ -72,7 +72,7 @@ Stand 3 dec 2026. Richting door Thijs goedgekeurd op basis van een prototype; de
 
 - `python3 nieuw/build.py` bouwt `nieuw/dist/` (losse pagina per URL, zelfde URL's als nu). Met `--preview` ook `nieuw/preview/index.html`: alles in één bestand, voor een voorbeeld als Artifact. Nodig: `beautifulsoup4`.
 - Inhoud komt uit de geprerenderde pagina's in de hoofdmap (teksten letterlijk gelijk). Vorm staat in `nieuw/src/`: `home.css`, `pages.css`, `legacy.css` (boek, calculator, logo's uit de oude stylesheet), `site.js`, `home.js`, `legacy-sal.js`.
-- Homepage: één scherm, eigen WebGL-carrousel (geen bibliotheken), index-overzicht, beeld wordt scherp uit grove pixels. Zonder WebGL of bij "minder beweging": gewone lijst met links.
+- Homepage: één scherm, eigen WebGL-carrousel (geen bibliotheken) met alleen werk (acht items, geen lab-tools; keuze van Thijs, 3 dec), index-overzicht, beeld wordt scherp uit grove pixels. Zonder WebGL of bij "minder beweging": gewone lijst met links.
 - Kleur: elk bezoek een andere uit acht (zacht, nacht, kobalt, lila, crème, perzik, roos, bos), binnen één bezoek gelijk. Lijst staat in `PALS` in `build.py`. De streep door "boring" kleurt mee. Dit wijkt af van `docs/huisstijl-zacht.md`; Thijs wilde dit zo.
 - Voorbeeld voor Thijs: https://claude.ai/artifact/Jugtpbas84B8acnZdy9rEv (privé).
 - Live zetten is nog niet ingericht: `netlify.toml` publiceert nog de oude site. **De werkbranch `claude/practical-babbage-0fmkr4` is de productiebranch in Netlify, dus een push daarheen bouwt de live site opnieuw.** Zet `[skip netlify]` in de commit zolang dat zo is.

@@ -82,7 +82,7 @@ html.ixon canvas#gl{pointer-events:none}
 .ixb{display:none}html.gl .ixb{display:inline}
 .foot .r{display:flex;gap:22px}
 .cur{position:fixed;z-index:9;left:0;top:0;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--fill);pointer-events:none;display:none;place-items:center;color:var(--paper);transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),opacity .2s;opacity:0}
-.cur span{opacity:0;transition:opacity .2s;white-space:nowrap}
+.cur span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);line-height:1;padding-left:.08em;opacity:0;transition:opacity .2s;white-space:nowrap}
 html.gl.fine .cur{display:grid}
 .cur.on{opacity:1}.cur.big{width:84px;height:84px;margin:-42px}.cur.big span{opacity:1}
 
