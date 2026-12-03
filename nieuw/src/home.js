@@ -172,7 +172,7 @@ vec3 sticky(vec2 p,float t){
 
 vec3 pat(vec2 p,float t){
   if(uPat==0)return sterrenstof(p,t);if(uPat==1)return lane(p,t);if(uPat==2)return merkkit(p,t);
-  if(uPat==3)return fosje(p,t);if(uPat==4)return boek(p,t);if(uPat==5)return kemari(p,t);return sticky(p,t);}
+  if(uPat==3)return fosje(p,t);if(uPat==4)return boek(vec2(p.x/max(uS.x/uS.y,1.)*.8,p.y*.84),t);if(uPat==5)return kemari(p,t);return sticky(p,t);}
 void main(){
   vec2 uv = vUv;
   /* de pen: het beeld bolt op onder de cursor */

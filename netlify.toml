@@ -1,9 +1,10 @@
-# thijsmensink.nl is een statische site. Netlify publiceert alleen _site/: de build hieronder kopieert daarin
-# precies de bestanden die op de site horen. CLAUDE.md, docs/, raw/ en "Claude outputs/" blijven zo buiten de publicatie.
-# Nieuw bestand of nieuwe map op de site? Zet hem in het cp-commando hieronder.
+# thijsmensink.nl: de nieuwe vorm (sinds 3 dec 2026). Netlify bouwt nieuw/dist uit de geprerenderde pagina's in de
+# hoofdmap (de inhoud) plus de vorm in nieuw/src. CLAUDE.md, docs/, raw/ en "Claude outputs/" komen niet in de publicatie.
+# Terug naar de oude site: command = "rm -rf _site && mkdir _site && cp -R index.html _redirects robots.txt sitemap.xml
+# inspiratie.json boek contact essays inspiratie lab over projecten spreker img fonts video _site/" en publish = "_site".
 [build]
-  command = "rm -rf _site && mkdir _site && cp -R index.html _redirects robots.txt sitemap.xml inspiratie.json boek contact essays inspiratie lab over projecten spreker img fonts video _site/"
-  publish = "_site"
+  command = "pip install beautifulsoup4 && python3 nieuw/build.py"
+  publish = "nieuw/dist"
 
 # [images]: Netlify mag de inspiratiebeelden van deze sites verkleinen (inspiratiepagina liep vast op iPhone, 3 dec 2026).
 # Zie shotUrl en SHOT_CDN in raw/source/page4.html. Nieuwe bron in inspiratie.json? Zet het domein daar en hier.
