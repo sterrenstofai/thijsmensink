@@ -76,7 +76,7 @@ Stand 3 dec 2026. Richting door Thijs goedgekeurd op basis van een prototype; de
 - Kleur: elk bezoek een andere uit acht (zacht, nacht, kobalt, lila, crème, perzik, roos, bos), binnen één bezoek gelijk. Lijst staat in `PALS` in `build.py`. De streep door "boring" kleurt mee. Dit wijkt af van `docs/huisstijl-zacht.md`; Thijs wilde dit zo.
 - Voorbeeld voor Thijs: https://claude.ai/artifact/Jugtpbas84B8acnZdy9rEv (privé).
 - Live zetten is nog niet ingericht: `netlify.toml` publiceert nog de oude site. **De werkbranch `claude/practical-babbage-0fmkr4` is de productiebranch in Netlify, dus een push daarheen bouwt de live site opnieuw.** Zet `[skip netlify]` in de commit zolang dat zo is.
-- Nog te doen: testen op een echte iPhone, de oude homepage "alles" had geen eigen inhoud die nu ontbreekt (nagelopen), OG-beelden en titels zijn per pagina overgenomen.
+- Nog te doen: testen op een echte iPhone, OG-beelden en titels zijn per pagina overgenomen. **Ontbreekt nog:** de oude homepage in de stand "alles" had eigen inhoud die nergens anders staat (de regel "Merken, ventures en AI-oplossingen die geld opleveren." en het blok "saaiheid 100%" met de doorgestreepte bio). Vraag Thijs waar dat heen moet.
 
 ## Verwante documenten
 
