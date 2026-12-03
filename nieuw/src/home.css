@@ -1,0 +1,104 @@
+
+@font-face{font-family:"Neue Montreal";src:url("{{A}}fonts/NeueMontreal-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Neue Montreal";src:url("{{A}}fonts/NeueMontreal-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+:root{--paper:#fafafa;--bg:#e9e7e4;--txt:#2b2725;--head:#191615;--soft:#6f6a66;--line:#e7e6e3;--fill:#d63a2f;--ease:cubic-bezier(.2,.7,.1,1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121110;--bg:#0b0a0a;--txt:#e9e6e2;--head:#f6f4f1;--soft:#a39e99;--line:#2a2826;--fill:#e8493d}}
+:root[data-theme="dark"]{--paper:#121110;--bg:#0b0a0a;--txt:#e9e6e2;--head:#f6f4f1;--soft:#a39e99;--line:#2a2826;--fill:#e8493d}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--paper);color:var(--txt);font-family:"Neue Montreal",system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;transition:background .5s,color .5s}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--fill);outline-offset:4px;border-radius:4px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:20;background:var(--head);color:var(--paper);padding:10px 14px;border-radius:8px}
+
+.top{position:fixed;z-index:6;top:0;left:0;right:0;display:flex;align-items:center;gap:26px;padding:26px clamp(18px,2.8vw,40px)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand .sh{width:20px;height:24px;color:var(--fill)}.brand .wm{width:118px;height:20px;color:var(--head)}
+.top nav{display:flex;gap:22px;color:var(--soft)}
+.top nav a{transition:color .2s}.top nav a:hover,.top nav a[aria-current]{color:var(--head)}
+.cta{color:var(--head)}
+.menu-b,.m-only{display:none}
+
+.claim{font-weight:500;color:var(--head);letter-spacing:-.05em;line-height:.92;font-size:clamp(44px,6.4vw,108px)}
+.claim .ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.claim .ln>span{display:inline-block;transform:translateY(105%);animation:rise .9s var(--ease) forwards}
+.claim .ln:nth-child(2)>span{animation-delay:.08s}.claim .ln:nth-child(3)>span{animation-delay:.16s}
+@keyframes rise{to{transform:none}}
+.boring{position:relative;display:inline-block}
+.boring::after{content:"";position:absolute;left:-4%;right:-4%;top:54%;height:.1em;background:var(--fill);border-radius:2px;transform:rotate(-3deg) scaleX(0);transform-origin:0 50%;animation:pen .5s .95s var(--ease) forwards}
+@keyframes pen{to{transform:rotate(-3deg) scaleX(1)}}
+
+.info{min-height:9.2em}
+.info .idx{color:var(--soft);display:flex;gap:10px;align-items:center}
+.info .idx i{width:9px;height:9px;background:var(--fill);display:inline-block}
+.info h2{font-weight:500;color:var(--head);font-size:clamp(26px,2.6vw,40px);letter-spacing:-.035em;line-height:1;margin:14px 0 10px}
+.info p{max-width:30em;font-size:1.05rem;line-height:1.4;min-height:1.4em}
+.info .go{display:inline-flex;gap:.4em;margin-top:16px;color:var(--head);border-bottom:1px solid currentColor;padding-bottom:2px}
+.info .sw{transition:opacity .28s,transform .45s var(--ease)}
+.info.out .sw{opacity:0;transform:translateY(10px);transition-duration:.12s}
+
+.foot{display:flex;justify-content:space-between;align-items:center;color:var(--soft)}
+.foot button{color:var(--soft)}.foot button b{font-weight:400;color:var(--head)}
+.hint{display:flex;gap:10px;align-items:center}
+.hint i{width:1px;height:26px;background:var(--soft);display:block;transform-origin:50% 0;animation:hint 1.8s var(--ease) infinite}
+@keyframes hint{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* ---- zonder WebGL of met minder beweging: gewone pagina met echte links ---- */
+.wrap{padding:110px clamp(18px,2.8vw,40px) 40px;max-width:1500px;margin:0 auto}
+.wrap .info,.wrap .hint{display:none}
+.wrap .foot{margin-top:40px}
+.list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:28px 16px;margin-top:clamp(36px,6vw,80px)}
+.list a{display:block}
+.list .im{display:block;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--line)}
+.list img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--ease)}
+.list a:hover img{transform:scale(1.03)}
+.list .ph{display:grid;place-items:center;height:100%;font-weight:500;font-size:1.6rem;letter-spacing:-.03em;color:var(--head)}
+.list b{display:block;font-weight:500;color:var(--head);font-size:1.15rem;letter-spacing:-.02em;margin-top:12px}
+.list small{color:var(--soft)}
+canvas#gl,.cur{display:none}
+
+/* ---- met WebGL: één scherm ---- */
+html.gl,html.gl body{overflow:hidden;overscroll-behavior:none}
+html.gl .wrap{position:fixed;inset:0;z-index:2;padding:0;max-width:none;pointer-events:none}
+html.gl .wrap>*{pointer-events:auto}
+html.gl .wrap .info{display:block}html.gl .wrap .hint{display:flex}
+html.gl canvas#gl{display:block;position:fixed;z-index:1;touch-action:none;cursor:none}
+html.gl .list{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+html.gl .claim{position:absolute;z-index:3;left:clamp(18px,2.8vw,40px);top:clamp(110px,17vh,170px)}
+html.gl .info{position:absolute;z-index:3;left:clamp(18px,2.8vw,40px);bottom:86px;width:36vw}
+html.gl .foot{position:absolute;z-index:3;left:clamp(18px,2.8vw,40px);right:clamp(18px,2.8vw,40px);bottom:26px;margin:0}
+html.gl canvas#gl{left:0;top:0;width:100vw;height:100vh;height:100dvh;-webkit-mask-image:linear-gradient(transparent 48px,#000 120px,#000 calc(100% - 96px),transparent calc(100% - 44px));mask-image:linear-gradient(transparent 48px,#000 120px,#000 calc(100% - 96px),transparent calc(100% - 44px))}
+.ix{display:none}
+html.gl .ix{display:block;position:fixed;inset:0;z-index:4;pointer-events:none}
+.ix button{position:absolute;text-align:left;border-radius:12px;opacity:0;transition:opacity .25s;cursor:pointer}
+.ix button span{position:absolute;left:0;right:0;bottom:0;height:22px;line-height:22px;font-size:.92rem;color:var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ixon .ix{pointer-events:auto}html.ixon .ix button{opacity:1;transition:opacity .5s .35s}
+html.gl .claim,html.gl .info,.hint{transition:opacity .45s var(--ease)}
+html.ixon .claim,html.ixon .info,html.ixon .hint{opacity:0;pointer-events:none}
+html.ixon canvas#gl{pointer-events:none}
+.ixb{display:none}html.gl .ixb{display:inline}
+.foot .r{display:flex;gap:22px}
+.cur{position:fixed;z-index:9;left:0;top:0;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--fill);pointer-events:none;display:none;place-items:center;color:var(--paper);transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),opacity .2s;opacity:0}
+.cur span{opacity:0;transition:opacity .2s;white-space:nowrap}
+html.gl.fine .cur{display:grid}
+.cur.on{opacity:1}.cur.big{width:84px;height:84px;margin:-42px}.cur.big span{opacity:1}
+
+@media (max-width:860px){
+  .top nav,.top .cta{display:none}
+  .brand,.menu-b{position:relative;z-index:1}
+  html.menu .m-only{display:inline}
+  html.menu .top nav{display:flex;position:fixed;inset:0;background:var(--paper);flex-direction:column;justify-content:center;gap:6px;padding:18px;font-family:"Neue Montreal",system-ui,sans-serif;font-size:11vw;font-weight:500;letter-spacing:-.04em;text-transform:none;color:var(--head);line-height:1.12}.menu-b{display:flex;gap:10px;align-items:center;color:var(--head)}
+  .menu-b i{width:22px;height:8px;border-top:2px solid;border-bottom:2px solid;display:block}
+  .top{padding:18px}
+  html.gl .claim{left:18px;top:74px;font-size:13.2vw}
+  html.gl canvas#gl{-webkit-mask-image:none;mask-image:none}
+  html.gl .info{left:18px;right:18px;width:auto;bottom:64px;min-height:0;height:150px}
+  html.gl .info h2{margin:10px 0 6px}.info .go{margin-top:10px}
+  html.gl .foot{left:18px;right:18px;bottom:18px}
+  .ix button span{font-size:.78rem}
+  .hint{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
