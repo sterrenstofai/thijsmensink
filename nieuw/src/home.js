@@ -1,13 +1,15 @@
 /* thijsmensink.nl: de homepage. De lijst met echte links is de pagina; WebGL is een laag eroverheen. */
 (() => {
 const WORK = [
-  { n:"Sterrenstof™", l:"sterrenstof.ai", s:"Een creatief bureau voor het AI-tijdperk, gebouwd in Twente.", img:"sterrenstof", url:"https://sterrenstof.ai" },
-  { n:"My Memory Lane", l:"mymemorylane.nl", s:"Een plek waar je verhalen, foto's en wensen bewaard blijven voor wie na je komt.", img:"my-memory-lane", url:"https://www.mymemorylane.nl" },
-  { n:"Merkkit", l:"merkkit.nl", s:"", img:"merkkit", url:"https://merkkit.nl" },
-  { n:"Fosje", l:"fosje.com", s:"", img:"fosje", url:"https://fosje.com" },
-  { n:"Boek van jou", l:"binnenkort", s:"", img:"", url:"" },
-  { n:"Kemari®", l:"2020", s:"Sticky Bandits en Vazquez samen. Veertig specialisten, één ambitie.", img:"kemari", url:"/projecten/kemari" },
-  { n:"Sticky Bandits", l:"2017", s:"Mijn eerste bureau. Vanuit Twente hielpen we internationale merken digitaal worden.", img:"sticky-bandits", url:"/projecten/sticky-bandits" },
+  { p:0, n:"Sterrenstof™", l:"sterrenstof.ai", s:"Een creatief bureau voor het AI-tijdperk, gebouwd in Twente.", img:"sterrenstof", url:"https://sterrenstof.ai" },
+  { p:1, n:"My Memory Lane", l:"mymemorylane.nl", s:"Een plek waar je verhalen, foto's en wensen bewaard blijven voor wie na je komt.", img:"my-memory-lane", url:"https://www.mymemorylane.nl" },
+  { p:2, n:"Merkkit", l:"merkkit.nl", s:"", img:"merkkit", url:"https://merkkit.nl" },
+  { p:3, n:"Fosje", l:"fosje.com", s:"", img:"fosje", url:"https://fosje.com" },
+  { p:7, soon:1, n:"LunOS", l:"soon", s:"", img:"", url:"" },
+  { p:8, soon:1, n:"Tijdmachine", l:"soon", s:"", img:"", url:"" },
+  { p:4, n:"Boek van jou", l:"binnenkort", s:"", img:"", url:"" },
+  { p:5, n:"Kemari®", l:"2020", s:"Sticky Bandits en Vazquez samen. Veertig specialisten, één ambitie.", img:"kemari", url:"/projecten/kemari" },
+  { p:6, n:"Sticky Bandits", l:"2017", s:"Mijn eerste bureau. Vanuit Twente hielpen we internationale merken digitaal worden.", img:"sticky-bandits", url:"/projecten/sticky-bandits" },
 ];
 const TM = window.TM, N = WORK.length, $ = id => document.getElementById(id), root = document.documentElement;
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
@@ -50,7 +52,7 @@ void main(){
 }`;
 const FS = `#extension GL_OES_standard_derivatives : enable
 precision highp float;
-uniform int uPat;
+uniform int uPat; uniform float uSoon;
 uniform sampler2D uT; uniform vec2 uS, uM; uniform vec3 uPaper;
 uniform float uIA, uVel, uAxis, uFocus, uHover, uReveal, uTime, uPx;
 varying vec2 vUv;
@@ -170,7 +172,38 @@ vec3 sticky(vec2 p,float t){
   float st=aa(abs(fract(f)-.5)-.25);
   return mix(navy,red,st);}
 
+/* 8 LunOS: een brein van punten */
+vec3 lunos(vec2 p,float t){
+  vec3 bg=hx(13.,13.,13.),wht=hx(244.,240.,230.);
+  float R=.44,r=length(p);vec3 col=bg;
+  if(r<R){float z=sqrt(R*R-r*r);float lon=atan(p.x,z)+t*.35,lat=asin(clamp(p.y/R,-1.,1.));
+    for(int k=0;k<2;k++){
+      vec2 g=vec2(lon*(k==0?9.:15.)+float(k)*3.7,lat*(k==0?13.:21.));vec2 id=floor(g),u=fract(g)-.5;
+      vec2 off=(vec2(h21(id),h21(id+3.3))-.5)*.6;float sz=(.09+.17*h21(id+7.1))*step(.22,h21(id+11.7));
+      float tw=.45+.55*sin(t*2.2+h21(id)*40.);
+      col=mix(col,wht,aa(length(u-off)-sz)*(.45+.55*z/R)*tw);}
+    col+=wht*.05*smoothstep(R,0.,r);}
+  return col;}
+
+/* 9 Tijdmachine: de klok rond */
+vec3 tijd(vec2 p,float t){
+  vec3 bg=hx(244.,244.,242.),ink=hx(14.,14.,14.);
+  vec3 blue=hx(63.,123.,255.),lt=hx(170.,214.,255.),pu=hx(58.,42.,156.),org=hx(255.,138.,42.);
+  float ha=t*.6;vec3 col=bg;
+  for(int i=0;i<12;i++){
+    float a=float(i)/12.*6.2832;vec2 c=.37*vec2(sin(a),cos(a));
+    float k=pow(max(0.,cos(a-ha)),10.);
+    vec2 q=rot(.22+k*.5)*(p-c);
+    vec3 ci=mix(blue,lt,.5+.5*sin(a*2.+1.));ci=mix(ci,pu,pow(max(0.,cos(a)),2.));ci=mix(ci,org,pow(max(0.,cos(a-4.9)),5.));
+    col=mix(col,ci,aa(box(q,vec2(.078+.03*k),.03)));}
+  vec2 d=vec2(sin(ha),cos(ha));float h=clamp(dot(p,d),0.,.24);
+  col=mix(col,ink,aa(length(p-d*h)-.008));
+  col=mix(col,ink,aa(box(p,vec2(.1),.035)));
+  col=mix(col,bg,aa(box(p,vec2(.092),.03)));
+  col=mix(col,ink,aa(length(p)-.014));
+  return col;}
 vec3 pat(vec2 p,float t){
+  if(uPat==7)return lunos(p,t);if(uPat==8)return tijd(p,t);
   if(uPat==0)return sterrenstof(p,t);if(uPat==1)return lane(p,t);if(uPat==2)return merkkit(p,t);
   if(uPat==3)return fosje(p,t);if(uPat==4)return boek(vec2(p.x/max(uS.x/uS.y,1.)*.8,p.y*.84),t);if(uPat==5)return kemari(p,t);return sticky(p,t);}
 void main(){
@@ -188,6 +221,11 @@ void main(){
   vec2 pp = (uv - .5) * vec2(uS.x / uS.y, -1.) * 1.25;
   pp += mix(vec2(0., 1.), vec2(1., 0.), uAxis) * uVel * .12;        /* het patroon schuift mee met de beweging */
   vec3 c = pat(pp, uTime);
+  if (uSoon > .5){                                                  /* een band met SOON dwars door het beeld */
+    vec2 q = rot(.2) * pp; float m = aa(abs(q.y) - .1);
+    float ink = texture2D(uT, vec2(fract(q.x * 1.25 + uTime * .08), clamp(.5 - q.y / .2, 0., 1.))).a;
+    c = mix(c, mix(vec3(1., .84, 0.), vec3(.04), ink), m);
+  }
   float g = dot(c, vec3(.299, .587, .114));
   c = mix(mix(vec3(g), uPaper, .5), c, uFocus);
   float r = box((vUv - .5) * uS, uS * .5, 12.);
@@ -201,7 +239,7 @@ try { pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw gl.getProgramInfoLog(pr); }
 catch (e) { root.classList.remove("gl", "fine"); TM.homeOn = null; console.warn(e); return; }
 gl.useProgram(pr);
-const U = {}; ["uRes","uC","uS","uVel","uAxis","uD","uT","uM","uPaper","uIA","uFocus","uHover","uReveal","uTime","uPx","uPat"].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+const U = {}; ["uRes","uC","uS","uVel","uAxis","uD","uT","uM","uPaper","uIA","uFocus","uHover","uReveal","uTime","uPx","uPat","uSoon"].forEach(n => U[n] = gl.getUniformLocation(pr, n));
 /* vlak met 20 x 20 vakjes, zodat het kan buigen */
 const G = 20, vs = [];
 for (let y = 0; y < G; y++) for (let x = 0; x < G; x++){ const x0 = x / G, x1 = (x + 1) / G, y0 = y / G, y1 = (y + 1) / G; vs.push(x0,y0, x1,y0, x0,y1, x1,y0, x1,y1, x0,y1); }
@@ -223,6 +261,13 @@ function load(it){ if (it.want) return; it.want = true; it.tex = true; return;
   if (!it.w.img){ (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => card(it)); return; }
   const im = new Image(); im.decoding = "async"; im.onload = () => { it.tex = mkTex(im); it.ia = im.naturalWidth / im.naturalHeight; it.sharp = 0; }; im.src = innerWidth <= 860 ? src(it.w).replace("img/home/", "img/home/m/") : src(it.w); }
 
+/* het woord SOON als textuur, voor wat nog komt */
+let soonTex = null;
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { const c = document.createElement("canvas"); c.width = 1024; c.height = 256; const x = c.getContext("2d");
+  x.fillStyle = "#000"; x.font = '700 168px "Neue Montreal", "Helvetica Neue", Arial, sans-serif'; x.textAlign = "center"; x.textBaseline = "middle"; try { x.letterSpacing = "-4px"; } catch (e) {}
+  x.fillText("SOON", 256, 136); x.fillText("SOON", 768, 136); x.beginPath(); x.arc(0, 128, 16, 0, 7); x.arc(512, 128, 16, 0, 7); x.arc(1024, 128, 16, 0, 7); x.fill();
+  soonTex = mkTex(c); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); });
+
 /* toestand */
 let W = 0, H = 0, dpr = 1, horiz = false, pw = 0, ph = 0, step = 0, cx = 0, cy = 0, ix = 0, ixT = 0, cells = [];
 let pos = 0, target = 0, vel = 0, lastIn = 0, cur = -1, hover = 0, hoverT = 0, mx = .5, my = .5, t0 = performance.now(), reveal = 0;
@@ -231,7 +276,7 @@ function size(){ dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = i
   if (horiz){ const top = 74 + W * .132 * 2.9, bot = H - 216, bh = Math.max(120, bot - top); cx = W / 2; cy = top + bh / 2; pw = W * .8; ph = Math.min(bh * .94, pw * 1.02); step = pw + 12; }
   else { const bw = W * .58; cx = W * .71; cy = H / 2; pw = Math.min(bw * .8, H * .6 * 1.6); ph = pw / 1.6; step = ph + 26; }
   /* index: alle werk in een raster */
-  const cols = horiz ? 2 : 4, rows = Math.ceil(N / cols), padX = horiz ? 18 : Math.max(18, Math.min(40, W * .028)), top = horiz ? 78 : 104, bot = horiz ? 64 : 76, gap = horiz ? 10 : 18, lab = 30, ar = horiz ? 1.2 : 1.6;
+  const cols = horiz ? 3 : 5, rows = Math.ceil(N / cols), padX = horiz ? 18 : Math.max(18, Math.min(40, W * .028)), top = horiz ? 78 : 104, bot = horiz ? 64 : 76, gap = horiz ? 10 : 18, lab = 30, ar = horiz ? 1.2 : 1.6;
   let tw = (W - 2 * padX - gap * (cols - 1)) / cols, th = tw / ar; const avail = H - top - bot;
   if (rows * (th + lab + gap) - gap > avail){ th = (avail + gap) / rows - lab - gap; tw = th * ar; }
   const gw = cols * tw + (cols - 1) * gap, x0 = (W - gw) / 2, y0 = top + (avail - (rows * (th + lab + gap) - gap)) / 2;
@@ -300,7 +345,7 @@ function frame(now){
     gl.uniform2f(U.uC, x + (g.x - x) * m, y + (g.y - y) * m); gl.uniform2f(U.uS, pw * sc + (g.w - pw * sc) * m, ph * sc + (g.h - ph * sc) * m);
     gl.uniform1f(U.uVel, vel * (1 - m) + Math.sin(m * 3.14159) * .35 * (i % 2 ? 1 : -1));
     gl.uniform1f(U.uD, dd * (1 - m)); gl.uniform1f(U.uIA, it.ia); gl.uniform1f(U.uFocus, fo + (1 - fo) * m); gl.uniform1f(U.uHover, ix ? 0 : hover * (Math.abs(dd) < .5 ? 1 : 0));
-    gl.uniform1i(U.uPat, i); gl.drawArrays(gl.TRIANGLES, 0, G * G * 6); }
+    gl.uniform1i(U.uPat, it.w.p); gl.uniform1f(U.uSoon, it.w.soon && soonTex ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, G * G * 6); }
 }
 requestAnimationFrame(frame);
 window.__proto = { setIx, get pos(){ return pos; }, set target(v){ target = v; }, get target(){ return target; } };
