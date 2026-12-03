@@ -1,0 +1,6 @@
+# thijsmensink.nl is een statische site. Netlify publiceert alleen _site/: de build hieronder kopieert daarin
+# precies de bestanden die op de site horen. CLAUDE.md, docs/, raw/ en "Claude outputs/" blijven zo buiten de publicatie.
+# Nieuw bestand of nieuwe map op de site? Zet hem in het cp-commando hieronder.
+[build]
+  command = "rm -rf _site && mkdir _site && cp -R index.html _redirects robots.txt sitemap.xml inspiratie.json boek contact essays inspiratie lab over projecten spreker img fonts video _site/"
+  publish = "_site"

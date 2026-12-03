@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weet wat je eet</title>
+<meta name="description" content="Kies een product en zie de ingrediënten uit de supermarkt naast wat je er zelf in doet.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='none' stroke='%23cc2219' stroke-width='6'/><circle cx='50' cy='50' r='30' fill='%23cc2219'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="https://thijsmensink.nl/fonts/NeueMontreal-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#fafafa">
+<meta name="color-scheme" content="only light">
+<script>try{if(window.self!==window.top)document.documentElement.classList.add("embed")}catch(e){document.documentElement.classList.add("embed")}</script>
+<style>
+@font-face{font-family:"Neue Montreal";src:url("https://thijsmensink.nl/fonts/NeueMontreal-Light.woff2") format("woff2");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"Neue Montreal";src:url("https://thijsmensink.nl/fonts/NeueMontreal-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Neue Montreal";src:url("https://thijsmensink.nl/fonts/NeueMontreal-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+:root{
+  --paper:#ffffff; --txt:#c0211a; --fill:#cc2219; --on-fill:#ffffff; --line:rgba(192,33,26,.22); --grid:rgba(192,33,26,.035);
+  --soft:color-mix(in srgb,var(--txt) 86%,var(--paper)); --blush:#ffd9d3; --on-blush:#a01b14;
+  --f-body:"Neue Montreal",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Roboto Mono",ui-monospace,Menlo,monospace;
+  --gutter:clamp(16px,3.2vw,64px); --maxw:1240px; --ease:cubic-bezier(.2,.7,.1,1); --b:60px;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+html{background:var(--paper);color-scheme:only light}
+body{margin:0;background:var(--paper);color:var(--txt);font-family:var(--f-body);font-size:clamp(16px,.9vw + 10px,19px);line-height:1.5;font-weight:500;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--txt);outline-offset:3px}
+
+/* raster */
+.gridlines{position:fixed;inset:0;pointer-events:none;z-index:0;display:flex;justify-content:center}
+.gridlines div{width:calc(100% - 2 * var(--gutter));max-width:calc(var(--maxw) - 2 * var(--gutter));display:grid;grid-template-columns:repeat(8,1fr);border-left:1px solid var(--grid)}
+.gridlines span{border-right:1px solid var(--grid)}
+@media (max-width:700px){.gridlines div{grid-template-columns:repeat(4,1fr)}.gridlines span:nth-child(n+5){display:none}}
+.shell{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding-inline:var(--gutter)}
+
+.top{display:flex;justify-content:space-between;gap:16px;padding:22px 0;font:400 .74rem var(--f-mono);color:var(--soft);border-bottom:1px solid var(--line)}
+.top a{text-decoration:none}.top a:hover{color:var(--txt)}
+.intro{padding:clamp(56px,9vw,140px) 0 clamp(40px,6vw,88px)}
+.intro h1{margin:0;font-weight:500;font-size:clamp(3.2rem,10vw,9rem);line-height:.92;letter-spacing:-.045em;text-wrap:balance}
+.intro p{margin:clamp(20px,2.4vw,32px) 0 0;max-width:34ch;font-size:clamp(1.1rem,1.45vw,1.45rem);line-height:1.45;color:var(--soft)}
+
+.lbl{display:flex;align-items:center;gap:12px;font:400 .74rem var(--f-mono);color:var(--soft);margin:0 0 18px}
+.lbl::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* keuze */
+.picker{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 clamp(40px,5vw,64px)}
+.chip{font:400 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;white-space:nowrap;transition:border-color .2s,background .2s}
+.chip:hover{border-color:var(--txt)}
+.chip[aria-pressed="true"]{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
+@media (max-width:640px){.picker{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1 * var(--gutter));padding:0 var(--gutter) 4px;scrollbar-width:none}.picker::-webkit-scrollbar{display:none}.chip{flex:none}}
+
+.own{max-width:44rem}
+.searchrow{display:flex;gap:8px}
+.field{width:100%;min-width:0;font:400 1rem var(--f-body);color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:12px 14px}
+.field:focus{border-color:var(--txt);outline:none}
+.field::placeholder{color:color-mix(in srgb,var(--txt) 45%,var(--paper))}
+textarea.field{min-height:8em;resize:vertical;line-height:1.45}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 22px;border:1px solid var(--fill);border-radius:4px;background:var(--fill);color:var(--on-fill);font:400 .78rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;white-space:nowrap;text-decoration:none;transition:opacity .2s,border-color .2s}
+.btn:hover{opacity:.88}
+.btn.ghost{background:none;color:var(--txt);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--txt);opacity:1}
+.btn:disabled{opacity:.4;cursor:default}
+.side .btn{white-space:normal;text-align:center;padding:11px 14px}
+.linkish{background:none;border:0;padding:0;margin:16px 0 0;font:400 .74rem var(--f-mono);color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkish:hover{color:var(--txt)}
+.hits{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+.hits:empty{border:0;margin:0}
+.hit{width:100%;display:flex;justify-content:space-between;gap:14px;align-items:baseline;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;text-align:left;cursor:pointer;font-size:1.05rem}
+.hit small{font:400 .7rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--soft);max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hit:hover span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.hint{padding:14px 0;color:var(--soft);font-size:.95rem;border-bottom:1px solid var(--line)}
+.paste{display:grid;gap:8px;margin-top:14px}
+.paste .btn{justify-self:start}
+
+/* uitkomst */
+.result{padding:clamp(64px,9vw,120px) 0 0;scroll-margin-top:16px}
+.verdict{margin:0 0 clamp(28px,4vw,48px);padding-top:16px;border-top:1px solid var(--line)}
+.what{margin:0 0 10px;font:400 .74rem var(--f-mono);color:var(--soft)}
+.verdict .score{margin:0;font-weight:500;font-size:clamp(4.5rem,15vw,11rem);line-height:.9;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.verdict .score.name{font-size:clamp(2.6rem,7vw,6rem);line-height:.95;letter-spacing:-.04em}
+.score .vs{font-weight:300;font-size:.3em;letter-spacing:-.02em;color:var(--soft);margin:0 .3em;vertical-align:.6em}
+.verdict .line{margin:clamp(16px,2vw,24px) 0 0;max-width:36ch;font-size:clamp(1.2rem,1.9vw,1.65rem);line-height:1.35}
+
+.sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,1.6vw,20px);align-items:start}
+.side{border:1px solid var(--line);border-radius:6px;padding:clamp(16px,2.4vw,28px);background:var(--paper)}
+.side.home{background:color-mix(in srgb,var(--blush) 40%,var(--paper))}
+.side-head{margin:0;font:400 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+.side-sub{margin:6px 0 0;font-size:.95rem;line-height:1.4;color:var(--soft);min-height:2.8em;overflow-wrap:anywhere}
+.count{margin:16px 0 24px;padding-top:14px;border-top:1px solid var(--line);font-weight:500;font-size:clamp(2.2rem,4.4vw,3.4rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.count small{font:400 .68rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-left:.7em;vertical-align:.5em}
+
+.bowls{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--b) + 18px),1fr));gap:20px 8px;justify-items:center}
+.item{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.bowl{width:var(--b);height:var(--b);border-radius:50%;position:relative;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)}
+.bowl::before{content:"";position:absolute;inset:14%;border-radius:50%;background:var(--tex,none),var(--fc,var(--blush))}
+.bowl[data-t="grain"]{--tex:radial-gradient(circle,color-mix(in srgb,var(--txt) 55%,transparent) 1px,transparent 1.5px) 0 0/5px 5px}
+.bowl[data-t="powder"]{--tex:radial-gradient(circle,color-mix(in srgb,var(--txt) 38%,transparent) .7px,transparent 1.1px) 0 0/3.5px 3.5px}
+.bowl[data-t="chunk"]{--tex:radial-gradient(circle at 30% 35%,color-mix(in srgb,var(--txt) 30%,transparent) 0 15%,transparent 16%) 0 0/34% 34%}
+.bowl[data-t="liquid"]{--tex:radial-gradient(ellipse at 36% 30%,color-mix(in srgb,var(--paper) 75%,transparent),transparent 42%)}
+.tone-ind .bowl{--fc:var(--paper);--tex:repeating-linear-gradient(135deg,color-mix(in srgb,var(--txt) 70%,transparent) 0 1.5px,transparent 1.5px 6px)}
+.tone-add .bowl{--fc:var(--fill);--tex:radial-gradient(circle,color-mix(in srgb,var(--on-fill) 40%,transparent) 1px,transparent 1.5px) 0 0/5px 5px}
+.label{margin-top:9px;font:400 .64rem/1.3 var(--f-mono);text-transform:uppercase;letter-spacing:.04em;width:100%;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.label small{display:block;margin-top:2px;text-transform:none;letter-spacing:0;color:var(--soft);font-size:.6rem}
+.tone-add .label{font-weight:500}
+.loading .bowl{animation:breathe 1.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.35}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0 0;font:400 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}
+.legend .lk{background:var(--blush)}
+.legend .li{background:repeating-linear-gradient(135deg,var(--txt) 0 1px,transparent 1px 3px)}
+.legend .la{background:var(--fill)}
+.note{margin:24px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:.92rem;line-height:1.5;color:var(--soft)}
+.msg{margin:14px 0 0;color:var(--soft);font-size:.98rem}
+.more{margin:16px 0 0;font:400 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--soft);text-align:center}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:clamp(20px,3vw,32px)}
+.skip{margin:-10px 0 20px;font-size:.88rem;line-height:1.45;color:var(--soft)}
+.source{margin:18px 0 0;max-width:62ch;font-size:.9rem;line-height:1.5;color:var(--soft)}
+.source a{color:var(--txt);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+
+.adds{margin:clamp(80px,10vw,150px) 0 0;max-width:44rem}
+.adds>p{margin:0 0 22px;color:var(--soft);max-width:40ch}
+.adds dl{margin:0;display:grid;grid-template-columns:max-content 1fr;border-top:1px solid var(--line)}
+.adds dt,.adds dd{padding:13px 0;border-bottom:1px solid var(--line)}
+.adds dt{font:400 .78rem var(--f-mono);padding-right:28px}
+.adds dd{margin:0;font-size:1rem;font-weight:400}
+.adds dd b{font-weight:500}
+
+footer{margin:clamp(100px,12vw,180px) 0 0;padding:24px 0 48px;border-top:1px solid var(--line);font:400 .72rem/1.6 var(--f-mono);color:var(--soft)}
+footer p{max-width:72ch;margin:0 0 10px}
+footer .sig{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:32px;color:var(--txt)}
+footer .sig a{text-decoration:none}footer .sig a:hover{text-decoration:underline}
+
+/* in het essay (iframe) */
+.embed .gridlines,.embed .top,.embed .intro{display:none}
+.embed .shell{padding-inline:2px}
+.embed .result{padding-top:48px}
+.embed footer{margin-top:72px}
+
+@media (min-width:720px){:root{--b:76px}.label{font-size:.66rem}}
+@media (max-width:420px){
+  :root{--b:52px}
+  .sides{gap:8px}.side{padding:14px 10px}
+  .bowls{gap:16px 4px}
+  .adds dl{grid-template-columns:1fr}.adds dt{border-bottom:0;padding-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.item,.loading .bowl{animation:none}}
+/* ===== lab-stijl (zelfde als Wat kost 2027 mij?) ===== */
+:root{--deep:#1a0806;--on-deep:#fff1ec;--sky:#a3cff5;--edge:rgba(192,33,26,.55);--good:#1a7a49}
+.gridlines{display:none}
+.top{color:var(--txt);border-bottom:1.5px solid var(--txt);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.lbl{color:var(--txt);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.lbl::after{height:1.5px;background:var(--txt)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* kop */
+.hero{position:relative;overflow:hidden;margin:clamp(20px,4vw,36px) 0 0!important;padding:clamp(28px,5vw,56px) clamp(24px,5vw,56px) clamp(32px,5vw,64px)!important;background:var(--fill);color:var(--on-fill);border-radius:8px}
+.hero h1,.hero p{position:relative;z-index:1;color:var(--on-fill)!important}
+.hero h1{font-weight:500}
+.hero .yr{position:absolute;right:-.04em;bottom:-.2em;font-family:var(--f-body);font-weight:500;font-size:clamp(9rem,30vw,19rem);line-height:.8;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.38);pointer-events:none;user-select:none;white-space:nowrap}
+.ln{display:block;overflow:hidden;padding-bottom:.06em}
+.ln>span{display:block;animation:lrise .9s cubic-bezier(.2,.7,.1,1) both}
+.ln:nth-child(2)>span{animation-delay:.08s}
+.hero p{animation:lfade .9s .25s cubic-bezier(.2,.7,.1,1) both}
+@keyframes lrise{from{transform:translateY(105%)}to{transform:none}}
+@keyframes lfade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:700px){.hero{padding-bottom:calc(32px + 30vw)!important}.hero .yr{font-size:40vw;bottom:-.18em}}
+/* ticker */
+.tick{margin:12px 0 0;overflow:hidden;border-top:1.5px solid var(--txt);border-bottom:1.5px solid var(--txt);white-space:nowrap;font:500 .74rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+.tick div{display:inline-flex;gap:28px;padding:10px 0;animation:ltick 48s linear infinite}
+.tick span{display:inline-flex;align-items:center;gap:28px}
+.tick span::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--fill)}
+.tick b{font-weight:600;color:var(--fill)}
+@keyframes ltick{to{transform:translateX(-50%)}}
+/* stappen */
+.step{margin:clamp(22px,4vw,32px) 0 0;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--blush) 30%,var(--paper))}
+.step-h{display:flex;align-items:center;gap:14px;padding:12px clamp(16px,4vw,24px);background:var(--deep);color:var(--on-deep)}
+.step-h b{font:500 .9rem var(--f-mono);padding:5px 11px;border-radius:999px;background:var(--fill);color:var(--on-fill)}
+.step-h h2{margin:0;font-weight:500;font-size:1.25rem;letter-spacing:-.01em}
+.step-h span{margin-left:auto;font:400 .7rem var(--f-mono);opacity:.8;text-align:right}
+.step-b{padding:clamp(16px,4vw,24px)}
+@media (max-width:560px){.step-h span{display:none}}
+/* knoppen en velden */
+.chip,.seg button{border:1.5px solid var(--edge)!important;background:var(--paper);font-weight:500;transition:background .2s,color .2s,border-color .2s,transform .12s}
+.chip:active,.seg button:active,.btn:active{transform:scale(.96)}
+.chip[aria-pressed="true"]{background:var(--fill);border-color:var(--fill)!important}
+.field{border:1.5px solid var(--edge)}
+.btn{border-radius:999px;font-weight:500}
+.btn.ghost{border:1.5px solid var(--edge)}
+/* uitkomst */
+.verdict{padding:clamp(24px,5vw,44px)!important;background:var(--fill);color:var(--on-fill);border:0!important;border-radius:8px}
+.verdict .what,.verdict .vs{color:rgba(255,255,255,.82)!important}
+.side{border:0!important;border-radius:10px;background:color-mix(in srgb,var(--blush) 30%,var(--paper))}
+.side.home{background:color-mix(in srgb,var(--blush) 62%,var(--paper))}
+.side-head{display:inline-block;padding:5px 11px;border-radius:999px;background:var(--deep);color:var(--on-deep);font-weight:500}
+.count{border-top:1.5px solid var(--txt)}
+footer{border-top:1.5px solid var(--txt)!important}
+.embed .tick{display:none}
+@media (prefers-reduced-motion:reduce){.ln>span,.hero p,.tick div{animation:none}}
+@media (max-width:640px){.step-b .picker{margin-inline:calc(-1 * clamp(16px,4vw,24px));padding-inline:clamp(16px,4vw,24px)}}
+.step-b .picker{margin-bottom:0}
+.step-b .linkish{color:var(--txt)}
+.own.step{max-width:none}.own.step .step-b>*{max-width:44rem}
+
+/* ===== zacht (10 nov 2026): dezelfde kleuren als thijsmensink.nl. Warm grijs-zwart op bijna-wit; rood is alleen de uitkomst en een enkel accent. ===== */
+:root{--paper:#fafafa;--txt:#2b2725;--head:#191615;--soft:#6f6a66;--line:#e7e6e3;--grid:transparent;--edge:#d4d1cd;--panel:#f1f0ee;--card:#ffffff;
+  --fill:#d63a2f;--on-fill:#ffffff;--deep:#191615;--on-deep:#f6f4f1;--blush:#e9e7e4;--on-blush:#2b2725;--sky:#dbe7f1;--on-sky:#191615;--good:#1a7a49;--wash:#f1f0ee}
+html,body{background:var(--paper)}
+body{font-weight:400}
+.top{border-bottom:1px solid var(--line)!important;color:var(--soft);font-weight:400}
+.top a:hover{color:var(--head)}
+.lbl{color:var(--soft);font-weight:400}
+.lbl::after{height:1px;background:var(--line)}
+/* kop: zacht grijs vlak in plaats van rood */
+.hero{background:linear-gradient(180deg,color-mix(in srgb,var(--txt) 11%,var(--paper)),color-mix(in srgb,var(--txt) 5%,var(--paper)));color:var(--head);border-radius:14px}
+.hero h1,.hero p{color:var(--head)!important}
+.hero h1{text-transform:none;letter-spacing:-.04em}
+.hero .yr{-webkit-text-stroke:1.5px color-mix(in srgb,var(--txt) 15%,transparent)}
+.tick{border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-weight:400;color:var(--soft)}
+.tick b{color:var(--head);font-weight:500}
+/* stappen: lichte kaarten */
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.step-h{background:none;color:var(--head);border-bottom:1px solid var(--line)}
+.step-h b{background:var(--head);color:var(--paper)}
+.step-h span{opacity:1;color:var(--soft)}
+/* keuzes en knoppen: inkt, niet rood */
+.chip,.seg button{border:1px solid var(--edge)!important;font-weight:400}
+.chip:hover{border-color:var(--head)!important}
+.chip[aria-pressed="true"],.seg button[aria-pressed="true"],.seg button[aria-pressed=true]{background:var(--head);border-color:var(--head)!important;color:var(--paper)}
+.field,.n,select{border:1px solid var(--edge);border-radius:8px}
+.field:focus,.n:focus-within{border-color:var(--head)}
+input[type=range]{accent-color:var(--head)}
+.btn{background:var(--head);border:1px solid var(--head);color:var(--paper);border-radius:8px;font:500 .92rem var(--f-body);text-transform:none;letter-spacing:0}
+.btn:hover{background:var(--fill);border-color:var(--fill);color:#fff;opacity:1;filter:none}
+.btn.ghost{background:var(--card);color:var(--txt);border:1px solid var(--edge)}
+.btn.ghost:hover{background:var(--card);color:var(--head);border-color:var(--head)}
+/* uitkomst: het enige rode vlak */
+.side{background:var(--card);border:1px solid var(--line)!important;border-radius:14px}
+.side.home{background:var(--panel)}
+.count{border-top:1px solid var(--line)}
+footer{border-top:1px solid var(--line)!important}
+.tone-kit .bowl{--fc:#e6e1d9}
+.legend .lk{background:#e6e1d9}
+.source a{text-decoration-color:var(--fill)}
+.step-b .linkish{color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="gridlines" aria-hidden="true"><div><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="shell">
+  <header class="top"><a href="https://thijsmensink.nl/lab" target="_blank" rel="noopener">lab, exp. 03</a><a href="https://thijsmensink.nl/" target="_blank" rel="noopener">thijsmensink.nl ↗</a></header>
+  <header class="intro hero">
+    <span class="yr" aria-hidden="true">E621</span>
+    <h1 aria-label="Weet wat je eet"><span class="ln"><span>Weet wat</span></span><span class="ln"><span>je eet</span></span></h1>
+    <p>Kies een product of zoek je eigen, en zie wat er in de supermarktversie zit naast wat je er zelf in doet.</p>
+  </header>
+  <div class="tick" aria-hidden="true"><div><span>frikandel <b>13 tegen 8</b></span><span>kipseparatorvlees <b>63%</b></span><span>producten <b>16 klaar om te kiezen</b></span><span>eigen boodschappen <b>zoek op naam of barcode</b></span><span>etiket <b>zelf plakken kan ook</b></span><span>data <b>Open Food Facts</b></span><span>kost je <b>€0</b></span><span>frikandel <b>13 tegen 8</b></span><span>kipseparatorvlees <b>63%</b></span><span>producten <b>16 klaar om te kiezen</b></span><span>eigen boodschappen <b>zoek op naam of barcode</b></span><span>etiket <b>zelf plakken kan ook</b></span><span>data <b>Open Food Facts</b></span><span>kost je <b>€0</b></span></div></div>
+
+  <div class="step">
+    <div class="step-h"><b>01</b><h2>Kies een product</h2><span>supermarkt naast keuken</span></div>
+    <div class="step-b"><nav class="picker" id="picker" aria-label="Kies een product"></nav></div>
+  </div>
+
+  <section class="own step" aria-label="Zoek je eigen product">
+    <div class="step-h"><b>02</b><h2>Of zoek je eigen product</h2><span>op naam of barcode</span></div>
+    <div class="step-b">
+    <form id="ownForm" autocomplete="off">
+      <label class="sr" for="q">Zoek je eigen product</label>
+      <div class="searchrow">
+        <input class="field" id="q" type="search" placeholder="Productnaam of barcode" enterkeyhint="search">
+        <button class="btn" type="submit">zoeken</button>
+      </div>
+    </form>
+    <ul class="hits" id="hits"></ul>
+    <button class="linkish" id="pasteToggle" type="button" aria-expanded="false" aria-controls="paste">of plak zelf een ingrediëntenlijst</button>
+    <div class="paste" id="paste" hidden>
+      <input class="field" id="pasteName" placeholder="Naam van het product">
+      <textarea class="field" id="pasteText" placeholder="Plak hier de ingrediënten van de verpakking of uit de webshop van je supermarkt"></textarea>
+      <button class="btn" id="pasteGo" type="button">doe de test</button>
+    </div>
+    </div>
+  </section>
+
+  <main class="result" id="result" aria-live="polite"></main>
+
+  <section class="adds" id="adds" hidden>
+    <div class="lbl">.wat doen die toevoegingen</div>
+    <p>Alle E-nummers zijn in de EU beoordeeld en toegelaten. Ze zeggen iets over hoe bewerkt een product is, niet automatisch over of het ongezond is.</p>
+    <dl id="addsList"></dl>
+  </section>
+
+  <footer>
+    <p>Ingrediënten van supermarktproducten komen live uit Open Food Facts, een open database die door vrijwilligers wordt bijgehouden. Die kan verouderd of onvolledig zijn: het etiket op de verpakking is altijd leidend. Klopt iets niet, dan kun je het via de link onder het resultaat melden en verbeteren. Je kunt ook altijd de lijst van de verpakking zelf plakken.</p>
+    <p>Voor producten zonder keukenrecept kijkt de test welke ingrediënten je zelf in de keukenkast hebt. Dat is een grove indeling: suiker, olie en kruiden tellen mee, toevoegingen, aroma's en industriële grondstoffen als glucosestroop of melkeiwit niet.</p>
+    <p>De keukenkant is een eenvoudig basisrecept. Thuis kun je natuurlijk variëren. Dit is geen voedings- of gezondheidsadvies en er kunnen geen rechten aan worden ontleend.</p>
+    <div class="sig"><span>Een experiment van Thijs Mensink</span><a href="https://thijsmensink.nl/" target="_blank" rel="noopener">thijsmensink.nl ↗</a></div>
+  </footer>
+</div>
+
+<script id="core">
+/* ---------- data ---------- */
+const PRODUCTS = [
+  {id:'rookworst', meat:true, name:'Rookworst', q:'rookworst', inc:/rookworst/i, exc:/soep|stamppot|erwt|broodje|vega|plantaardig|kip|snack|hutspot|zuurkool|maaltijd/i,
+   home:['Varkensvlees','Spek','Zout','Nitrietzout','Zwarte peper','Nootmuskaat','Foelie'],
+   note:'Ook thuis gaat er nitrietzout in rookworst. Het houdt de worst roze en veilig tijdens het roken. Dat gebeurde vroeger ook al, toen heette het pekelzout.'},
+  {id:'frikandel', meat:true, name:'Frikandel', q:'frikandel', inc:/frikandel/i, exc:/broodje|saus|vega|plantaardig|speciaal/i,
+   home:['Varkensgehakt','Rundergehakt','Paneermeel','Ei','Ui','Zout','Peper','Nootmuskaat']},
+  {id:'knakworst', meat:true, name:'Knakworst', q:'knakworst', inc:/knak/i, exc:/vega|plantaardig|kip|broodje/i,
+   home:['Varkensvlees','Spek','IJswater','Nitrietzout','Witte peper','Nootmuskaat','Paprikapoeder'],
+   note:'Knakworst maak je thuis ook met nitrietzout, anders wordt hij grijs.'},
+  {id:'kipnuggets', meat:true, name:'Kipnuggets', q:'kipnuggets', inc:/nugget/i, exc:/vega|plantaardig|vegan|vis/i,
+   home:['Kipfilet','Bloem','Ei','Paneermeel','Zout','Peper','Zonnebloemolie']},
+  {id:'pindakaas', name:'Pindakaas', q:'pindakaas', inc:/pindakaas/i, exc:/choco|saus|reep|koek/i,
+   home:["Pinda's",'Zout']},
+  {id:'hazelnootpasta', name:'Hazelnootpasta', q:'hazelnootpasta', inc:/hazelno|nutella|choco.*pasta|pasta.*choco/i, exc:/koek|reep|ijs|wafel/i,
+   home:['Hazelnoten','Suiker','Cacaopoeder','Melkpoeder','Zonnebloemolie']},
+  {id:'ketchup', name:'Ketchup', q:'tomatenketchup', inc:/ketchup/i, exc:/curry|chips/i,
+   home:['Tomaten','Ui','Knoflook','Azijn','Bruine suiker','Zout','Piment']},
+  {id:'mayonaise', name:'Mayonaise', q:'mayonaise', inc:/mayo/i, exc:/vegan|plantaardig|knoflook|truffel|sriracha/i,
+   home:['Eidooier','Zonnebloemolie','Azijn','Mosterd','Zout']},
+  {id:'satesaus', name:'Satésaus', q:'satesaus', inc:/sat[eé]|pindasaus/i, exc:/kip|spies|vlees/i,
+   home:['Pindakaas','Ketjap','Sambal','Knoflook','Bruine suiker','Limoensap','Water']},
+  {id:'appelmoes', name:'Appelmoes', q:'appelmoes', inc:/appelmoes/i, exc:/knijp|baby/i,
+   home:['Appels','Suiker','Water']},
+  {id:'vanillevla', name:'Vanillevla', q:'vanillevla', inc:/vla/i, exc:/chocola|aardbei|vlaai|banaan/i,
+   home:['Melk','Eidooiers','Suiker','Maïzena','Vanille']},
+  {id:'tomatensoep', name:'Tomatensoep', q:'tomatensoep', inc:/tomatensoep/i, exc:/basis|mix/i,
+   home:['Tomaten','Ui','Wortel','Knoflook','Olijfolie','Water','Zout','Peper','Basilicum']},
+  {id:'pannenkoeken', name:'Pannenkoeken', q:'pannenkoeken', inc:/pannenkoek/i, exc:/mix|meel|bakmix|poffert|stroop/i,
+   home:['Bloem','Melk','Eieren','Zout','Boter']},
+  {id:'volkorenbrood', name:'Volkorenbrood', q:'volkorenbrood', inc:/volkoren/i, exc:/beschuit|cracker|crisp|pasta|rijst|wrap/i,
+   home:['Volkorenmeel','Water','Gist','Zout']},
+  {id:'hummus', name:'Hummus', q:'hummus', inc:/hummus|houmous/i, exc:/chips|cracker/i,
+   home:['Kikkererwten','Tahin','Citroensap','Knoflook','Olijfolie','Zout','Komijn']},
+  {id:'pizza', name:'Pizza margherita', q:'pizza margherita', inc:/margherita|margarita/i, exc:/mini|baguette|stokbrood/i,
+   home:['Bloem','Water','Gist','Zout','Olijfolie','Tomaten','Mozzarella','Oregano']}
+];
+
+const ENUM = {
+  E100:['curcumine','gele kleurstof uit kurkuma'],
+  E120:['karmijnzuur','rode kleurstof uit schildluizen'],
+  E150a:['karamel','bruine kleurstof'],
+  E150c:['ammoniakkaramel','bruine kleurstof'],
+  E150d:['sulfietammoniakkaramel','bruine kleurstof, bekend van cola'],
+  E160a:['bètacaroteen','oranje kleurstof, zit ook in wortels'],
+  E160c:['paprika-extract','rode kleurstof uit paprika'],
+  E162:['bietenrood','rode kleurstof uit rode biet'],
+  E200:['sorbinezuur','remt schimmels'],
+  E202:['kaliumsorbaat','remt schimmels en gisten'],
+  E211:['natriumbenzoaat','conserveermiddel, remt gisten en bacteriën'],
+  E220:['zwaveldioxide','conserveermiddel, vaak in wijn en gedroogd fruit'],
+  E250:['natriumnitriet','houdt vleeswaren roze en remt de bacterie achter botulisme'],
+  E252:['kaliumnitraat','salpeter, de oudste manier om vlees te pekelen'],
+  E260:['azijnzuur','het zuur uit azijn'],
+  E262:['natriumacetaat','conserveermiddel, geeft een licht zure smaak'],
+  E270:['melkzuur','zuur dat ook ontstaat bij fermentatie'],
+  E282:['calciumpropionaat','remt schimmel in brood'],
+  E296:['appelzuur','zuur dat van nature in appels zit'],
+  E300:['ascorbinezuur','vitamine C, voorkomt verkleuren'],
+  E301:['natriumascorbaat','vorm van vitamine C, helpt nitriet zijn werk te doen'],
+  E306:['tocoferolen','vitamine E, voorkomt dat vet ranzig wordt'],
+  E316:['natriumerythorbaat','antioxidant, verwant aan vitamine C'],
+  E322:['lecithine','emulgator, meestal uit soja of zonnebloem'],
+  E325:['natriumlactaat','houdt vocht vast en remt bacteriën'],
+  E326:['kaliumlactaat','remt bacteriën in vleeswaren'],
+  E330:['citroenzuur','zuur dat van nature in citroenen zit'],
+  E331:['natriumcitraten','zuurteregelaar'],
+  E332:['kaliumcitraten','zuurteregelaar'],
+  E338:['fosforzuur','zuur, bekend van cola'],
+  E339:['natriumfosfaten','houdt vocht en structuur vast'],
+  E341:['calciumfosfaten','rijsmiddel en antiklontermiddel'],
+  E392:['rozemarijnextract','antioxidant uit rozemarijn'],
+  E401:['natriumalginaat','verdikkingsmiddel uit zeewier'],
+  E406:['agar','geleermiddel uit zeewier'],
+  E407:['carrageen','verdikkingsmiddel uit rood zeewier'],
+  E410:['johannesbroodpitmeel','verdikkingsmiddel uit peulen'],
+  E412:['guarpitmeel','verdikkingsmiddel uit guarbonen'],
+  E415:['xanthaangom','verdikkingsmiddel, gemaakt door fermentatie'],
+  E420:['sorbitol','zoetstof en vochtvasthouder'],
+  E422:['glycerol','houdt producten zacht en vochtig'],
+  E440:['pectine','geleermiddel uit fruit'],
+  E450:['difosfaten','houdt vocht vast, werkt ook als rijsmiddel'],
+  E451:['trifosfaten','houdt vocht vast in vlees'],
+  E452:['polyfosfaten','houdt vocht vast in vlees'],
+  E460:['cellulose','plantenvezel die structuur geeft'],
+  E461:['methylcellulose','bindmiddel'],
+  E466:['cellulosegom','verdikkingsmiddel'],
+  E471:['mono- en diglyceriden van vetzuren','emulgator, mengt vet en water'],
+  E472e:['DATEM','emulgator die brood luchtiger maakt'],
+  E476:['PGPR','maakt chocolade beter vloeibaar'],
+  E481:['natriumstearoyllactylaat','emulgator voor zacht brood'],
+  E500:['natriumcarbonaten','bakpoeder, laat deeg rijzen'],
+  E501:['kaliumcarbonaten','rijsmiddel'],
+  E503:['ammoniumcarbonaten','rijsmiddel, ook bekend als hertshoornzout'],
+  E504:['magnesiumcarbonaten','antiklontermiddel'],
+  E509:['calciumchloride','geeft stevigheid, ook gebruikt bij kaas maken'],
+  E551:['siliciumdioxide','antiklontermiddel'],
+  E621:['mononatriumglutamaat','smaakversterker die umami geeft'],
+  E627:['dinatriumguanylaat','smaakversterker'],
+  E631:['dinatriuminosinaat','smaakversterker'],
+  E635:['ribonucleotiden','smaakversterker'],
+  E900:['dimethylpolysiloxaan','antischuimmiddel, onder andere in frituurolie'],
+  E920:['L-cysteïne','maakt deeg soepeler'],
+  E950:['acesulfaam-K','zoetstof'],
+  E951:['aspartaam','zoetstof'],
+  E955:['sucralose','zoetstof'],
+  E960:['steviolglycosiden','zoetstof uit stevia'],
+  E1400:['dextrine','zetmeel dat beter bindt'],
+  E1404:['gemodificeerd zetmeel','zetmeel dat beter bindt of hitte verdraagt'],
+  E1410:['gemodificeerd zetmeel','zetmeel dat beter bindt of hitte verdraagt'],
+  E1412:['gemodificeerd zetmeel','zetmeel dat beter bindt of hitte verdraagt'],
+  E1414:['gemodificeerd zetmeel','zetmeel dat beter bindt of hitte verdraagt'],
+  E1420:['gemodificeerd zetmeel','zetmeel dat beter bindt of hitte verdraagt'],
+  E1422:['gemodificeerd zetmeel','zetmeel dat beter bindt of hitte verdraagt'],
+  E1442:['gemodificeerd zetmeel','zetmeel dat beter bindt of hitte verdraagt'],
+  E1450:['gemodificeerd zetmeel','zetmeel dat beter bindt of hitte verdraagt']
+};
+function lookupE(code){
+  if(!code) return null;
+  if(ENUM[code]) return ENUM[code];
+  const base = code.replace(/(i{1,3}|iv|[a-z])$/,'');
+  return ENUM[base] || null;
+}
+
+/* ---------- classification ---------- */
+const KINDS = {
+  additive:{c:'#b9b4dc',t:'powder'}, smoke:{c:'#5e3a2c',t:'liquid'}, aroma:{c:'#d3b8e0',t:'liquid'},
+  fat:{c:'#efc2b3',t:'chunk'}, syrup:{c:'#d99a3a',t:'liquid'}, oil:{c:'#e6b84a',t:'liquid'},
+  spice:{c:'#8a5a3c',t:'powder'}, red:{c:'#c8452c',t:'powder'}, herbs:{c:'#6d8a4a',t:'powder'},
+  nuts:{c:'#b57c45',t:'chunk'}, cocoa:{c:'#5a3426',t:'powder'}, meat:{c:'#c4505e',t:'chunk'},
+  egg:{c:'#f2b632',t:'liquid'}, cheese:{c:'#f5e3a8',t:'chunk'}, butter:{c:'#f3d47c',t:'chunk'},
+  milk:{c:'#f4ede2',t:'liquid'}, sugar:{c:'#f6ead8',t:'grain'}, water:{c:'#a9cde0',t:'liquid'},
+  salt:{c:'#fbf6f2',t:'grain'}, starch:{c:'#f1eadf',t:'powder'}, flour:{c:'#e3cfa8',t:'powder'},
+  tomato:{c:'#d8402f',t:'liquid'}, apple:{c:'#e3c96f',t:'chunk'}, onion:{c:'#efe2cc',t:'chunk'},
+  soy:{c:'#3a1f18',t:'liquid'}, legume:{c:'#d8bb84',t:'chunk'}, veg:{c:'#8aa860',t:'chunk'},
+  acid:{c:'#e3d27a',t:'liquid'}, yeast:{c:'#d9c39a',t:'grain'}, other:{c:'#cdb9a8',t:'powder'}
+};
+const RULES = [
+  ['additive',/kaliumchloride|calciumchloride|magnesiumchloride|nitriet|nitraat|fosfa|ascorba|erythorba|glutama|inosina|guanyla|ribonucleot|lacta(at|te)|aceta(at|te)|citra(at|ten)|carrag|xanthaan|guar|johannesbrood|gemodificeerd|emulgator|stabilisator|verdikkingsmiddel|conserveermiddel|antioxidant|smaakversterker|kleurstof|zuurteregelaar|geleermiddel|rijsmiddel|bakpoeder|bicarbona|lecithine|pectine|glyceriden|sorbaat|benzoaat|dextrine|dextrose-?monohydraat|maltodextrine|carbona(at|ten)|cellulose|propiona|cysteïne|meelverbeteraar|zoetstof|antiklont/],
+  ['smoke',/rook|smoke/],
+  ['aroma',/aroma|vanilline|gistextract|gist-extract|smaakstof|flavou?r/],
+  ['fat',/spek|bacon|zwoerd/],
+  ['syrup',/siroop|stroop|syrup/],
+  ['oil',/olie|oil|\bvet\b|vetten|margarine/],
+  ['spice',/peper(?!mint)|nootmuskaat|foelie|kerrie|komijn|kaneel|kruidnagel|piment|gember|koriander|specerij|kruiden|curry|mosterd|kurkuma|vanille|karwij|venkel|kardemom|anijs/],
+  ['red',/sambal|chili|lombok|cayenne|paprika ?(poeder|extract)|paprika-extract/],
+  ['herbs',/oregano|basilicum|peterselie|tijm|rozemarijn|bieslook|dille|marjolein|salie|laurier|herbs/],
+  ['nuts',/pinda|hazelno|amandel|cashew|walno|noten\b|sesam|tahin|peanut|kokos/],
+  ['cocoa',/cacao|chocola|cocoa/],
+  ['meat',/varken|rund|kip|kalkoen|vlees|gehakt|\bham\b|pork|beef|chicken|kalfs|lams|paard|darm|lever/],
+  ['egg',/(^|\s)(ei|eieren|eidooiers?|eigeel|eiwit|eipoeder|kippeneieren|scharreleieren|egg)(\s|$)/],
+  ['cheese',/kaas|mozzarella|cheese|parmez|gouda|emmentaler/],
+  ['butter',/boter(?!melk)|butter/],
+  ['milk',/melk|room|\bwei|lactose|milk|cream|yoghurt/],
+  ['sugar',/suiker|dextrose|glucose|fructose|honing|sugar/],
+  ['water',/^(ijs|drink)?water\b/],
+  ['salt',/zout|salt/],
+  ['starch',/zetmeel|maïzena|maizena|starch/],
+  ['flour',/meel|bloem|paneer|tarwe|rogge|haver|spelt|flour|kruim|gluten|zemelen|gries/],
+  ['tomato',/tomaa?t|tomato/],
+  ['apple',/appel|apple/],
+  ['onion',/(^|\s)(ui|uien)(\s|$)|uienpoeder|knoflook|sjalot|onion|garlic/],
+  ['soy',/ketjap|sojasaus|soy sauce/],
+  ['legume',/kikkererwt|bonen|linzen|erwt|soja/],
+  ['veg',/wortel|selderij|prei|paprika|groente|spinazie|courgette|aubergine|champignon|olijf|vezel/],
+  ['acid',/azijn|citroen|limoen|vinegar|lemon|lime/],
+  ['yeast',/gist|yeast|zuurdesem/]
+];
+const E_RE = /(^|[^a-z])e\s?-?(\d{3,4})\s?(iii|ii|iv|i|[a-f])?(?![a-z0-9])/i;
+
+function classify(name, code){
+  if(code) return 'additive';
+  const s = name.toLowerCase().trim();
+  for(const [k,re] of RULES){ if(re.test(s)) return k; }
+  return 'other';
+}
+
+/* ---------- ingredient text parser ---------- */
+const JUNK = /^(kan |kunnen |bevat|gemaakt|geproduceerd|bereid|vervaardigd|allergen|allergie|zie |gerookt|vleesgehalte|vetgehalte|\d+\s?g\b|per |bewaren|houdbaar|na openen|voedingswaarde|ingredi[eë]nten|totaal|waarvan|uit de eu|herkomst|oorsprong|landbouw|biologisch|\*|vrij van|dit product|in een bedrijf|e-nummers?$|en$|of$)/i;
+
+const FN_RE = /^(stabilisator|emulgator|verdikkingsmiddel|conserveermiddel|antioxidant|smaakversterker|kleurstof|zuurteregelaar|zuurtegraadregelaar|geleermiddel|rijsmiddel|zoetstof|antiklontermiddel|meelverbeteraar|bindmiddel|glansmiddel|bevochtigingsmiddel|voedingszuur|vulstof|draagstof|verstevigingsmiddel)/i;
+function splitTop(str, seps){
+  const out=[]; let depth=0, cur='';
+  for(const ch of str){
+    if('([{'.includes(ch)) depth++;
+    else if(')]}'.includes(ch)) depth=Math.max(0,depth-1);
+    if(depth===0 && seps.includes(ch)){ out.push(cur); cur=''; continue; }
+    cur+=ch;
+  }
+  if(cur.trim()) out.push(cur);
+  return out;
+}
+function findCode(s){
+  const m = s.match(E_RE);
+  if(!m) return null;
+  return 'E'+m[2]+(m[3]?m[3].toLowerCase():'');
+}
+function cleanToken(s){
+  return s.replace(/\d+([.,]\d+)?\s?%/g,'')
+          .replace(/\(\s*\)|\[\s*\]/g,'')
+          .replace(/\s+/g,' ')
+          .replace(/^[\s,.;:\-–\/|]+|[\s,.;:\-–\/|]+$/g,'')
+          .trim();
+}
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function normCase(s){ return (/\p{L}/u.test(s) && s===s.toUpperCase()) ? s.toLowerCase() : s; }
+const SKIP = {n:0};
+const TRACE_RE = /(kan|kunnen)\s+(ook\s+)?(mogelijk\s+)?sporen|bevat\s+(mogelijk\s+)?sporen|sporen\s+van|may\s+contain|peut\s+contenir|kann\s+spuren|allergie-?\s?informatie|allergenen\s*:|bevat\s*:|geproduceerd\s+in|gemaakt\s+in\s+een\s+(bedrijf|omgeving)/i;
+const LANG_CODE_RE = /(?:^|[\s.;\/|])(?:FR|DE|EN|IT|ES|GB|UK)\s*[:\-]\s/;
+const LANG_WORD_RE = /(?:^|[\s.;\/|])(?:ingr[ée]dients?|zutaten|ingredienti|ingredientes|composition)\s*:/i;
+
+function parseTokens(text, fn){
+  const items=[];
+  for(let raw of splitTop(text, [',',';'])){
+    let tok = cleanToken(raw);
+    if(!tok || JUNK.test(tok)) continue;
+    let localFn = fn || null;
+    // "conserveermiddel: E250"
+    const colonParts = splitTop(tok, [':']);
+    if(colonParts.length>1){
+      localFn = cleanToken(colonParts[0]);
+      tok = cleanToken(colonParts.slice(1).join(':'));
+      if(!tok) continue;
+    }
+    const open = tok.search(/[\(\[]/);
+    if(open>-1){
+      const close = Math.max(tok.lastIndexOf(')'), tok.lastIndexOf(']'));
+      const base = cleanToken(tok.slice(0,open));
+      const inner = close>open ? tok.slice(open+1,close) : tok.slice(open+1);
+      const after = close>open ? cleanToken(tok.slice(close+1)) : '';
+      const innerParts = splitTop(inner,[',',';']).map(cleanToken).filter(Boolean);
+      if(innerParts.length>1 && /(olie|oliën|vet|vetten)$/i.test(base)){
+        items.push({name:cap(normCase(base)), fn:localFn, code:null, src:innerParts.map(normCase).join(', ')});
+        if(after) items.push(...parseTokens(after, localFn));
+        continue;
+      }
+      if(innerParts.length>1){
+        items.push(...parseTokens(inner, base));
+        if(after) items.push(...parseTokens(after, localFn));
+        continue;
+      }
+      const single = innerParts[0]||'';
+      const baseIsFn = FN_RE.test(base);
+      if(single && !JUNK.test(single) && (findCode(single) || baseIsFn) && !findCode(base)){
+        items.push(...parseTokens(single, base || localFn));
+        continue;
+      }
+      tok = cleanToken(base + (after?' '+after:''));
+      if(!tok){ if(single) items.push(...parseTokens(single, localFn)); continue; }
+    }
+    if(!tok || JUNK.test(tok)) continue;
+    // "E300 en E330" -> twee toevoegingen
+    if(/e\s?-?\d{3}.*\s(en|and|und|et)\s.*e\s?-?\d{3}/i.test(tok)){
+      items.push(...parseTokens(tok.replace(/\s(en|and|und|et)\s/gi,', '), localFn));
+      continue;
+    }
+    const code = findCode(tok);
+    if(!code && (!/\p{L}/u.test(tok) || /[#@$^~<>{}=\\\ufffd]/.test(tok) || tok.length>70)){ SKIP.n++; continue; }
+    if(tok.length<2) continue;
+    items.push({name:cap(normCase(tok)), fn:localFn, code});
+  }
+  return items;
+}
+
+function parseIngredients(text){
+  SKIP.n = 0;
+  if(!text){ const e=[]; e.skipped=0; return e; }
+  let t = String(text).replace(/_/g,'').replace(/\r?\n/g,' ');
+  const head = t.match(/ingredi[eë]nten\s*:/i);
+  if(head) t = t.slice(head.index + head[0].length);
+  t = t.replace(/^\s*(nl|be-nl)\s*[:\-]\s*/i,'');
+  for(const re of [LANG_CODE_RE, LANG_WORD_RE]){ const i = t.search(re); if(i>0) t = t.slice(0,i); }
+  // allergenen- en sporenzinnen weg tot het einde van die zin
+  let tr; while((tr = t.search(TRACE_RE))>-1){
+    const end = t.indexOf('.', tr);
+    t = t.slice(0,tr) + (end>-1 ? t.slice(end+1) : '');
+  }
+  t = t.replace(/(min\.?\s*|ca\.?\s*)?\d+([.,]\d+)?\s?%/gi,'');
+  // haakjes die niet kloppen: plat lezen
+  const opens = (t.match(/[\(\[]/g)||[]).length, closes = (t.match(/[\)\]]/g)||[]).length;
+  if(opens!==closes) t = t.replace(/[\(\)\[\]]/g,', ');
+  // keep sentences that are not boilerplate
+  const sentences = splitTop(t,['.']).map(s=>s.trim()).filter(Boolean);
+  const kept = sentences.filter((s,i)=> i===0 || !JUNK.test(s));
+  const items = parseTokens(kept.join(', '));
+  const seen=new Set(), out=[];
+  for(const it of items){
+    const key = it.code || it.name.toLowerCase();
+    if(seen.has(key)) continue;
+    seen.add(key);
+    out.push(it);
+  }
+  out.skipped = SKIP.n;
+  return out;
+}
+
+function toBowl(it){
+  const kind = (it.fn && FN_RE.test(it.fn)) ? 'additive' : classify(it.src ? it.name+' '+it.src : it.name, it.code);
+  const k = KINDS[kind];
+  let title = it.name, sub = it.src || '';
+  if(it.code){
+    const info = lookupE(it.code);
+    title = it.code;
+    sub = info ? info[0] : (it.fn ? it.fn.toLowerCase() : 'toevoeging');
+  }
+  return {title, sub, raw: it.src ? it.name+' '+it.src : it.name, kind, color:k.c, tex:k.t, add: kind==='additive', code: it.code};
+}
+
+const NONKITCHEN = /dextrose|glucose|fructose|maltodextrine|isolaat|hydrolys|gehard|palm|extract|[a-z]-?eiwit|vezel|lactose|(^|\s)wei|invertsuiker|maltose/;
+const EGGWHITE = /^(kippen|scharrel)?eiwit(ten)?$/;
+function isKitchen(b){
+  if(b.add || b.kind==='aroma' || b.kind==='smoke') return false;
+  const n = (b.raw||b.title).toLowerCase().trim();
+  if(EGGWHITE.test(n)) return true;
+  return !NONKITCHEN.test(n);
+}
+const VEG_RE = /\bveg(a|e|i|an|gie|gy)|vegetari|plantaardig|plant-?based|vleesvervang|vleesloos|zonder vlees|meat-?free|meatless|vegetarische slager|beyond|vivera|garden gourmet|valess|tivall/i;
+function curatedOk(p, name, brand){ return p.inc.test(name) && !(p.exc && p.exc.test(name)) && !(p.meat && VEG_RE.test(name+' '+(brand||''))); }
+function matchCurated(name, brand){
+  return PRODUCTS.find(p=>curatedOk(p, name, brand)) || null;
+}
+// een vleesrecept alleen naast een product dat volgens de lijst ook vlees bevat
+function recipeFits(p, bowls){
+  if(!p || !p.meat) return true;
+  return bowls.some(b => b.kind==='meat' || b.kind==='fat');
+}
+function kitchenVerdict(n,k){
+  const x = n-k;
+  if(x===0) return 'Alles hierin heb je zelf in de keukenkast.';
+  if(k/n>=.75) return `Valt mee. ${x} van de ${n} ingrediënten heb je thuis niet in de kast.`;
+  return `${x} van de ${n} ingrediënten heb je thuis niet in de kast.`;
+}
+function verdict(n,h,a){
+  if(n<=h+1 && a===0) return 'Valt mee. Zo maak je het thuis ook.';
+  if(a<=2 && n<=Math.ceil(h*1.6)) return 'Een paar extra’s, maar nog goed herkenbaar.';
+  return 'Een ander product dan wat je thuis op het aanrecht zet.';
+}
+
+if(typeof module!=='undefined') module.exports={parseIngredients,classify,toBowl,verdict,kitchenVerdict,isKitchen,matchCurated,recipeFits,curatedOk,VEG_RE,PRODUCTS,lookupE};
+</script>
+
+<script>
+/* ---------- app ---------- */
+const $ = s=>document.querySelector(s);
+const state = {mode:null, tok:0, product:null, idx:0, cands:[], hits:[], bowls:[], compare:null, title:'', label:''};
+const DETAIL_FIELDS = 'code,product_name,product_name_nl,brands,ingredients_text_nl,ingredients_text,lang';
+const HIT_FIELDS = 'code,product_name,product_name_nl,brands,unique_scans_n';
+const OFF = 'https://world.openfoodfacts.org';
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- cache: memory + 7 days in the browser ---------- */
+const mem = {}, TTL = 7*864e5;
+function cget(k){
+  if(k in mem) return mem[k];
+  try{ const v = JSON.parse(localStorage.getItem('wwje:'+k)); if(v && Date.now()-v.t<TTL){ mem[k]=v.d; return v.d; } }catch(e){}
+  return null;
+}
+function cset(k,d){ mem[k]=d; try{ localStorage.setItem('wwje:'+k, JSON.stringify({t:Date.now(),d})); }catch(e){} }
+
+/* ---------- Open Food Facts ---------- */
+async function fetchJSON(url, ms){
+  const ctrl = new AbortController(); const to = setTimeout(()=>ctrl.abort(), ms);
+  try{
+    const r = await fetch(url,{signal:ctrl.signal});
+    if(!r.ok){ const e = new Error('HTTP '+r.status); e.status = r.status; throw e; }
+    return await r.json();
+  } finally { clearTimeout(to); }
+}
+function str(v){
+  if(v==null) return '';
+  if(typeof v==='string') return v;
+  if(Array.isArray(v)) return v.map(str).filter(Boolean).join(', ');
+  if(typeof v==='object') return str(v.nl || v.main || v.en || Object.values(v).find(x=>typeof x==='string'));
+  return String(v);
+}
+function normHit(x){
+  const lang = str(x.lang);
+  return {
+    code: str(x.code),
+    name: str(x.product_name_nl) || str(x.product_name),
+    brand: str(x.brands).split(',')[0].trim(),
+    ing: str(x.ingredients_text_nl) || (lang==='nl' ? str(x.ingredients_text) : ''),
+    ingAny: str(x.ingredients_text),
+    scans: +x.unique_scans_n || 0
+  };
+}
+function firstNonEmpty(ps){
+  return Promise.any(ps.map(p=>p.then(l=>{ if(!l.length) throw new Error('leeg'); return l; })));
+}
+// new search engine (fast)
+async function searchNew(term){
+  const mk = q => 'https://search.openfoodfacts.org/search?' + new URLSearchParams({q, langs:'nl,en', page_size:'40', fields:HIT_FIELDS});
+  let d = await fetchJSON(mk(`${term} AND countries_tags:"en:netherlands"`), 9000);
+  let hits = d.hits || d.products || [];
+  if(!hits.length){ d = await fetchJSON(mk(term), 9000); hits = d.hits || d.products || []; }
+  return hits.map(normHit).filter(h=>h.code && h.name);
+}
+// old search engine (slow, but returns ingredients directly)
+async function searchOld(term){
+  const params = new URLSearchParams({search_terms:term, search_simple:'1', action:'process', json:'1', page_size:'40',
+    sort_by:'unique_scans_n', fields:DETAIL_FIELDS+',unique_scans_n', tagtype_0:'countries', tag_contains_0:'contains', tag_0:'netherlands'});
+  const d = await fetchJSON(`${OFF}/cgi/search.pl?${params}`, 10000);
+  return (d.products||[]).map(normHit).filter(h=>h.code && h.name);
+}
+// eigen Netlify-proxy: zelfde domein, geen CORS, gecachet op de CDN
+const PROXY = location.protocol.startsWith('http') ? '/api/off' : null;
+async function viaProxy(param, value){
+  if(!PROXY) throw new Error('geen proxy');
+  const ctrl = new AbortController(); const to = setTimeout(()=>ctrl.abort(), 11000);
+  let r; try{ r = await fetch(`${PROXY}?${param}=${encodeURIComponent(value)}`, {signal:ctrl.signal}); } finally { clearTimeout(to); }
+  const d = await r.json().catch(()=>({}));
+  if(r.status===404){ const e = new Error('niet gevonden'); e.status = 404; throw e; }
+  if(!r.ok){ console.warn('Proxy Open Food Facts:', d.error, d.details||''); throw new Error(d.error||('HTTP '+r.status)); }
+  return d;
+}
+async function searchOFF(term){
+  const key = 's:'+term.toLowerCase().trim();
+  const c = cget(key); if(c && c.length) return c;
+  try{
+    const d = await viaProxy('search', term);
+    if(!d.hits.length){ const e = new Error('leeg'); throw new AggregateError([e],'leeg'); }
+    cset(key, d.hits); return d.hits;
+  }catch(e){
+    if(e instanceof AggregateError) throw e;
+    console.warn('Proxy faalt, direct proberen:', e.message);
+  }
+  const list = await firstNonEmpty([searchNew(term), searchOld(term)]);
+  list.sort((a,b)=>b.scans-a.scans); // stable: keeps relevance order when scans are unknown
+  cset(key, list);
+  return list;
+}
+async function fetchProduct(code){
+  const key = 'p:'+code; const c = cget(key); if(c) return c;
+  try{ const d = await viaProxy('code', code); cset(key, d.product); return d.product; }
+  catch(e){ if(e.status===404) throw e; console.warn('Proxy faalt, direct proberen:', e.message); }
+  const path = `/api/v2/product/${encodeURIComponent(code)}.json?fields=${DETAIL_FIELDS}`;
+  let lastErr;
+  for(const host of [OFF, 'https://nl.openfoodfacts.org']){
+    try{
+      const d = await fetchJSON(host+path, 9000);
+      if(!d.product){ const e = new Error('niet gevonden'); e.status = 404; throw e; }
+      const p = normHit(d.product); p.code = p.code || code;
+      cset(key, p); return p;
+    }catch(e){ lastErr = e; if(e.status===404) break; }
+  }
+  throw lastErr;
+}
+async function withIngredients(h, anyLang){
+  if(h.ing) return h;
+  if(anyLang && h.ingAny) return {...h, ing:h.ingAny};
+  const d = await fetchProduct(h.code);
+  return {...h, name:(h.name && !h.isCode) ? h.name : (d.name||h.name), brand:h.brand||d.brand, ing: d.ing || (anyLang ? d.ingAny : '')};
+}
+
+/* ---------- rendering ---------- */
+const tone = b => b.add ? 'add' : (isKitchen(b) ? 'kit' : 'ind');
+const LEGEND = '<div class="legend" aria-hidden="true"><span><i class="lk"></i>uit de keukenkast</span><span><i class="li"></i>industrieel bewerkt</span><span><i class="la"></i>toevoeging (E-nummer)</span></div>';
+function bowlHTML(b,i){
+  const lbl = b.sub ? `${esc(b.title)}<small>${esc(b.sub)}</small>` : esc(b.title);
+  const aria = b.sub ? `${b.title}, ${b.sub}` : b.title;
+  return `<li class="item tone-${tone(b)}" style="--i:${i}" aria-label="${esc(aria)}"><div class="bowl" data-t="${b.tex}"></div><div class="label">${lbl}</div></li>`;
+}
+const MAX_SHOW = 32;
+function bowlsHTML(list){
+  let h = `<ul class="bowls">${list.slice(0,MAX_SHOW).map(bowlHTML).join('')}</ul>`;
+  if(list.length>MAX_SHOW) h += `<p class="more">en nog ${list.length-MAX_SHOW} ingrediënten</p>`;
+  return h;
+}
+function recipeCompare(p){
+  return {kind:'recipe', title:'Zelf gemaakt', sub:'zoals je het thuis maakt', list:p.home.map(n=>toBowl({name:n})), note:p.note||''};
+}
+function kitchenCompare(bowls){
+  return {kind:'kitchen', title:'Uit je keukenkast', sub:'wat je hiervan zelf in huis hebt', list:bowls.filter(isKitchen), note:''};
+}
+function compareSide(c){
+  if(!c) return `<div class="side home"><h2 class="side-head">Zelf gemaakt</h2><p class="side-sub">&nbsp;</p></div>`;
+  return `<div class="side home">
+    <h2 class="side-head">${esc(c.title)}</h2>
+    <p class="side-sub">${esc(c.sub)}</p>
+    <p class="count">${c.list.length}<small>ingrediënten</small></p>
+    ${c.list.length ? bowlsHTML(c.list) : '<p class="msg">Geen van deze ingrediënten staat in een gewone keukenkast.</p>'}
+    ${c.note?`<p class="note">${esc(c.note)}</p>`:''}
+  </div>`;
+}
+function loadingView(title, compare){
+  const ph = Array.from({length:6},(_,i)=>`<li class="item tone-kit" style="--i:${i}"><div class="bowl"></div><div class="label">&nbsp;</div></li>`).join('');
+  $('#adds').hidden = true;
+  armSlow();
+  $('#result').innerHTML = `<div class="verdict"><p class="score name">${esc(title)}</p></div><div class="sides">
+    <div class="side loading"><h2 class="side-head">Supermarkt</h2><p class="side-sub" id="loadMsg">ingrediënten ophalen bij Open Food Facts…</p><p class="count">&nbsp;</p><ul class="bowls">${ph}</ul></div>
+    ${compareSide(compare)}</div>`;
+}
+let slowTimer;
+function armSlow(){
+  clearTimeout(slowTimer);
+  slowTimer = setTimeout(()=>{ const m = document.getElementById('loadMsg'); if(m) m.textContent = 'Open Food Facts reageert traag. Nog even geduld…'; }, 7000);
+}
+function failView(title, compare, text, opts={}){
+  $('#adds').hidden = true;
+  $('#result').innerHTML = `<div class="verdict"><p class="score name">${esc(title)}</p></div><div class="sides">
+    <div class="side"><h2 class="side-head">Supermarkt</h2><p class="msg">${esc(text)}</p>
+      <div class="actions">${opts.retry?'<button class="btn ghost" id="retry">opnieuw proberen</button>':''}<button class="btn" id="toPaste">plak de ingrediëntenlijst</button></div>
+    </div>${compareSide(compare)}</div>`;
+  if(opts.retry) $('#retry').onclick = opts.retry;
+  $('#toPaste').onclick = ()=>openPaste(opts.pasteName || title, true);
+}
+function scrollToResult(){
+  $('#result').scrollIntoView({behavior: reduceMotion?'auto':'smooth', block:'start'});
+}
+
+function renderProduct(h){
+  const items = parseIngredients(h.ing);
+  const bowls = items.map(toBowl);
+  const skipped = items.skipped || 0;
+  if(!bowls.length){
+    failView(h.name, null, 'In deze ingrediëntenlijst konden we geen ingrediënten herkennen. Controleer de tekst of plak hem opnieuw.', {pasteName:h.name});
+    return;
+  }
+  let curated = state.mode==='curated' ? state.product : matchCurated(h.name, h.brand);
+  if(curated && !recipeFits(curated, bowls)) curated = null;
+  const compare = curated ? recipeCompare(curated) : kitchenCompare(bowls);
+  const n = bowls.length, k = compare.list.length;
+  const notKitchen = bowls.filter(b=>!isKitchen(b)).length;
+  const brand = h.brand && !h.name.toLowerCase().includes(h.brand.toLowerCase()) ? h.brand+' ' : '';
+  state.bowls = bowls; state.compare = compare;
+  state.title = curated && state.mode==='curated' ? curated.name : h.name;
+  state.label = h.pasted ? 'zelf geplakte ingrediëntenlijst' : brand + h.name;
+
+  let line;
+  if(compare.kind==='recipe'){
+    line = verdict(n,k,notKitchen) + (notKitchen ? ` ${notKitchen} van de ${n} ingrediënten heb je thuis niet in de kast.` : '');
+  } else line = kitchenVerdict(n,k);
+
+  const total = state.mode==='curated' ? state.cands.length : 0;
+  $('#result').innerHTML = `
+    <div class="verdict">
+      <p class="what">${esc(state.label)}</p>
+      <p class="score">${n}<span class="vs">tegen</span>${k}</p>
+      <p class="line">${esc(line)}</p>
+    </div>
+    <div class="sides">
+      <div class="side">
+        <h2 class="side-head">Supermarkt</h2>
+        <p class="side-sub">${esc(state.label)}</p>
+        <p class="count">${n}<small>ingrediënten</small></p>
+        ${skipped ? `<p class="skip">${skipped===1 ? 'Eén stukje van de lijst' : skipped+' stukjes van de lijst'} konden we niet lezen. Dat hebben we weggelaten.</p>` : ''}
+        ${bowlsHTML(bowls)}
+      </div>
+      ${compareSide(compare)}
+    </div>
+    ${LEGEND}
+    <div class="actions">
+      <button class="btn" id="share">deel als afbeelding</button>
+      ${total>1?`<button class="btn ghost" id="next">ander merk (${state.idx+1}/${total})</button>`:''}
+    </div>
+    <p class="source">${h.pasted
+      ? 'Je hebt deze lijst zelf geplakt. Controleer hem met het etiket op de verpakking: dat is altijd leidend.'
+      : `De ingrediënten komen uit Open Food Facts, een open database die door vrijwilligers wordt bijgehouden. Het etiket op de verpakking is altijd leidend. Klopt er iets niet? <a href="https://world.openfoodfacts.org/product/${encodeURIComponent(h.code)}" target="_blank" rel="noopener">Bekijk en verbeter dit product op Open Food Facts ↗</a>`}</p>`;
+  if(total>1) $('#next').onclick = ()=>showCand(state.idx+1);
+  $('#share').onclick = shareImage;
+  renderAdds(bowls);
+}
+
+function renderAdds(bowls){
+  const uniq = [...new Map(bowls.filter(b=>b.code).map(b=>[b.code,b])).values()];
+  if(!uniq.length){ $('#adds').hidden = true; return; }
+  $('#addsList').innerHTML = uniq.map(b=>{
+    const info = lookupE(b.code);
+    return `<dt>${esc(b.code)}</dt><dd>${info?`<b>${esc(info[0])}</b>: ${esc(info[1])}`:`<b>${esc(b.sub)}</b>`}</dd>`;
+  }).join('');
+  $('#adds').hidden = false;
+}
+
+/* ---------- flows ---------- */
+function setPressed(id){ document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', c.dataset.id===id)); }
+function newRun(mode){ state.mode = mode; state.tok++; return state.tok; }
+
+async function selectCurated(id){
+  const p = PRODUCTS.find(x=>x.id===id); if(!p) return;
+  const tok = newRun('curated');
+  state.product = p; state.idx = 0; state.cands = [];
+  setPressed(id);
+  const compare = recipeCompare(p);
+  loadingView(p.name, compare);
+  try{
+    const hits = await searchOFF(p.q);
+    if(tok!==state.tok) return;
+    state.cands = hits.filter(h=>curatedOk(p, h.name, h.brand)).slice(0,12);
+    if(!state.cands.length){ failView(p.name, compare, 'Open Food Facts heeft hiervoor nog geen Nederlands product met ingrediëntenlijst.', {pasteName:p.name}); return; }
+    await showCand(0);
+  }catch(e){
+    if(tok!==state.tok) return;
+    failView(p.name, compare, 'Open Food Facts is nu niet bereikbaar. Je kunt het zo opnieuw proberen, of zelf de ingrediëntenlijst van de verpakking plakken.', {retry:()=>selectCurated(id), pasteName:p.name});
+  }
+}
+
+async function showCand(start){
+  const tok = state.tok, p = state.product, n = state.cands.length;
+  for(let t=0; t<Math.min(n,5); t++){
+    const idx = (start+t) % n;
+    let h;
+    try{ h = await withIngredients(state.cands[idx], false); }catch(e){ if(tok!==state.tok) return; continue; }
+    if(tok!==state.tok) return;
+    state.cands[idx] = h;
+    if(h.ing && h.ing.trim().length>3 && recipeFits(p, parseIngredients(h.ing).map(toBowl))){ state.idx = idx; renderProduct(h); return; }
+  }
+  if(tok!==state.tok) return;
+  failView(p.name, recipeCompare(p), 'Van deze producten staat nog geen ingrediëntenlijst in Open Food Facts.', {retry:()=>selectCurated(p.id), pasteName:p.name});
+}
+
+async function ownSearch(term){
+  term = term.trim(); if(!term) return;
+  const tok = newRun('single'); setPressed(null);
+  const hitsEl = $('#hits');
+  if(/^\d{8,14}$/.test(term)){ hitsEl.innerHTML = ''; return openHit({code:term, name:'Barcode '+term, brand:'', ing:'', isCode:true}, tok); }
+  hitsEl.innerHTML = '<li class="hint">Zoeken…</li>';
+  try{
+    const list = (await searchOFF(term)).slice(0,8);
+    if(tok!==state.tok) return;
+    state.hits = list;
+    hitsEl.innerHTML = list.map((h,i)=>`<li><button class="hit" data-i="${i}" type="button"><span>${esc(h.name)}</span><small>${esc(h.brand)}</small></button></li>`).join('');
+  }catch(e){
+    if(tok!==state.tok) return;
+    const nothing = e instanceof AggregateError && e.errors.every(x=>x.message==='leeg');
+    hitsEl.innerHTML = nothing
+      ? '<li class="hint">Niets gevonden. Probeer een kortere naam, de barcode, of plak de ingrediëntenlijst.</li>'
+      : '<li class="hint">Open Food Facts is nu niet bereikbaar. Plak de ingrediëntenlijst, dan werkt de test gewoon.</li>';
+    openPaste(term, false);
+  }
+}
+
+async function openHit(h, tok){
+  tok = tok || newRun('single');
+  loadingView(h.name, null); scrollToResult();
+  try{
+    const full = await withIngredients(h, true);
+    if(tok!==state.tok) return;
+    if(!full.ing){ failView(full.name, null, 'Voor dit product staat nog geen ingrediëntenlijst in Open Food Facts.', {pasteName:full.name}); return; }
+    renderProduct(full);
+  }catch(e){
+    if(tok!==state.tok) return;
+    const msg = e.status===404 ? 'Deze barcode staat niet in Open Food Facts.' : 'Open Food Facts is nu niet bereikbaar.';
+    failView(h.name, null, msg+' Plak de ingrediëntenlijst, dan werkt de test gewoon.', {retry: e.status===404 ? null : ()=>openHit(h), pasteName: e.status===404 ? '' : h.name});
+  }
+}
+
+function openPaste(name, focus){
+  const box = $('#paste');
+  box.hidden = false; $('#pasteToggle').setAttribute('aria-expanded','true');
+  if(name && !$('#pasteName').value) $('#pasteName').value = name;
+  if(focus){ box.scrollIntoView({behavior: reduceMotion?'auto':'smooth', block:'center'}); $('#pasteText').focus({preventScroll:true}); }
+}
+function runPaste(){
+  const text = $('#pasteText').value.trim();
+  if(text.length<3){ $('#pasteText').focus(); return; }
+  newRun('single'); setPressed(null);
+  renderProduct({name: $('#pasteName').value.trim() || 'Mijn product', brand:'', code:'', ing:text, pasted:true});
+  scrollToResult();
+}
+
+/* ---------- share image ---------- */
+function wrapText(ctx,text,maxW,maxLines){
+  const words = String(text).split(' '); const lines=[]; let cur='';
+  for(const w of words){
+    const t = cur?cur+' '+w:w;
+    if(ctx.measureText(t).width<=maxW) cur=t; else { if(cur) lines.push(cur); cur=w; }
+  }
+  if(cur) lines.push(cur);
+  const out = lines.slice(0,maxLines).map(l=>{ while(ctx.measureText(l).width>maxW && l.length>2) l=l.slice(0,-2)+'…'; return l; });
+  if(lines.length>maxLines){ let l=out[maxLines-1]; while(ctx.measureText(l+'…').width>maxW && l.length>2) l=l.slice(0,-1); out[maxLines-1]=l+'…'; }
+  return out;
+}
+const CV = {paper:'#fafafa', txt:'#2b2725', fill:'#d63a2f', blush:'#e6e1d9', soft:'#6f6a66', line:'#e0deda',
+  sans:'"Neue Montreal", system-ui, -apple-system, "Segoe UI", sans-serif', mono:'"Roboto Mono", ui-monospace, Menlo, monospace'};
+function drawBowl(ctx,x,y,r,b){
+  const t = tone(b);
+  ctx.fillStyle = CV.paper; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = CV.line; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x,y,r-1.25,0,Math.PI*2); ctx.stroke();
+  const ir = r*.72;
+  ctx.save(); ctx.beginPath(); ctx.arc(x,y,ir,0,Math.PI*2); ctx.clip();
+  ctx.fillStyle = t==='add' ? CV.fill : t==='ind' ? CV.paper : CV.blush; ctx.fillRect(x-ir,y-ir,ir*2,ir*2);
+  if(t==='ind'){
+    ctx.strokeStyle='rgba(43,39,37,.7)'; ctx.lineWidth=2.2;
+    for(let k=-ir*2;k<ir*2;k+=9){ ctx.beginPath(); ctx.moveTo(x+k-ir,y+ir); ctx.lineTo(x+k+ir,y-ir); ctx.stroke(); }
+  } else if(b.tex!=='liquid'){
+    const step = b.tex==='chunk'? ir*.5 : (b.tex==='grain'? ir*.16 : ir*.1);
+    const dot = b.tex==='chunk'? ir*.13 : (b.tex==='grain'? ir*.045 : ir*.025);
+    ctx.fillStyle = t==='add' ? 'rgba(255,255,255,.45)' : (b.tex==='chunk' ? 'rgba(43,39,37,.3)' : 'rgba(43,39,37,.5)');
+    for(let i=x-ir;i<x+ir;i+=step) for(let j=y-ir;j<y+ir;j+=step){
+      const ox = ((i*7+j*3)%step)*.5;
+      ctx.beginPath(); ctx.arc(i+ox,j,dot,0,Math.PI*2); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+function drawColumn(ctx,list,x0,y0,w,h,size,cols){
+  const r = size/2, cellW = w/cols, cellH = size+62;
+  list.slice(0, cols*Math.floor(h/cellH)).forEach((b,i)=>{
+    const cx = x0 + cellW*(i%cols) + cellW/2;
+    const cy = y0 + cellH*Math.floor(i/cols) + r;
+    drawBowl(ctx,cx,cy,r,b);
+    ctx.fillStyle = CV.txt; ctx.textAlign='center';
+    let fs = Math.round(Math.min(17,size*.18));
+    const tt = b.title.toUpperCase();
+    const longest = Math.max(...[tt,b.sub||''].map(t=>Math.max(...t.split(' ').map(w=>w.length))));
+    ctx.font = `${b.add?500:400} ${fs}px ${CV.mono}`;
+    while(fs>12 && ctx.measureText('X'.repeat(longest)).width > cellW-8){ fs--; ctx.font = `${b.add?500:400} ${fs}px ${CV.mono}`; }
+    const lines = wrapText(ctx,tt,cellW-8,b.sub?1:2);
+    lines.forEach((l,k)=>ctx.fillText(l,cx,cy+r+24+k*20));
+    if(b.sub){ ctx.fillStyle = CV.soft; ctx.font = `400 ${Math.max(12,fs-2)}px ${CV.mono}`; ctx.fillText(wrapText(ctx,b.sub,cellW-8,1)[0],cx,cy+r+24+lines.length*20); }
+  });
+}
+async function shareImage(){
+  const btn = $('#share'); btn.disabled = true; btn.textContent='afbeelding maken…';
+  try{
+    await Promise.all([document.fonts.load('500 80px "Neue Montreal"'),document.fonts.load('400 20px "Roboto Mono"')]).catch(()=>{});
+    const W=1080,H=1350,c=document.createElement('canvas'); c.width=W; c.height=H;
+    const ctx=c.getContext('2d');
+    ctx.fillStyle=CV.paper; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(43,39,37,.05)'; ctx.lineWidth=1.5;
+    for(let k=0;k<=8;k++){ const x=64+k*(W-128)/8; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    const left=state.bowls, cmp=state.compare, right=cmp.list;
+    const hr=(y)=>{ ctx.strokeStyle=CV.line; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(64,y); ctx.lineTo(W-64,y); ctx.stroke(); };
+    ctx.textAlign='left'; ctx.fillStyle=CV.soft; ctx.font=`400 22px ${CV.mono}`;
+    ctx.fillText('.weet wat je eet',64,92);
+    ctx.textAlign='right'; ctx.fillText('lab, exp. 03',W-64,92); hr(118);
+    ctx.textAlign='left';
+    let ts=96; ctx.font=`500 ${ts}px ${CV.sans}`;
+    while(ts>52 && ctx.measureText(state.title).width>W-128){ ts-=4; ctx.font=`500 ${ts}px ${CV.sans}`; }
+    ctx.fillStyle=CV.txt; ctx.fillText(wrapText(ctx,state.title,W-128,1)[0],60,226);
+    const pw=(W-64*2-20)/2, py=270, ph=H-270-112;
+    const box=(x,fillc)=>{ ctx.fillStyle=fillc; ctx.strokeStyle=CV.line; ctx.lineWidth=2; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x,py,pw,ph,10); else ctx.rect(x,py,pw,ph); ctx.fill(); ctx.stroke(); };
+    box(64,CV.paper); box(64+pw+20,'#f1f0ee');
+    const heads=[[64,'SUPERMARKT',state.label,left.length],[64+pw+20,cmp.title.toUpperCase(),cmp.sub,right.length]];
+    for(const [x,t,s,n] of heads){
+      ctx.fillStyle=CV.txt; ctx.font=`400 20px ${CV.mono}`; ctx.fillText(t,x+28,py+48);
+      ctx.fillStyle=CV.soft; ctx.font=`400 22px ${CV.sans}`;
+      wrapText(ctx,s,pw-56,1).forEach(l=>ctx.fillText(l,x+28,py+82));
+      ctx.strokeStyle=CV.line; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x+28,py+110); ctx.lineTo(x+pw-28,py+110); ctx.stroke();
+      ctx.fillStyle=CV.txt; ctx.font=`500 108px ${CV.sans}`; ctx.fillText(String(n),x+24,py+210);
+    }
+    const gy=py+250, gh=ph-250-16;
+    const cols = left.length>15?4:3;
+    const rows = Math.max(1,Math.ceil(Math.min(left.length,cols*8)/cols));
+    const size = Math.max(52,Math.min((pw-40)/cols-22,(gh/rows)-66));
+    drawColumn(ctx,left,64+12,gy,pw-24,gh,size,cols);
+    drawColumn(ctx,right,64+pw+20+12,gy,pw-24,gh,size,cols);
+    hr(H-96);
+    ctx.fillStyle=CV.soft; ctx.font=`400 20px ${CV.mono}`; ctx.textAlign='left';
+    ctx.fillText(state.label==='zelf geplakte ingrediëntenlijst' ? 'ingrediënten van de verpakking' : 'ingrediënten via open food facts',64,H-56);
+    const host = /^(localhost|127\.|$)/.test(location.hostname)?'':location.hostname;
+    if(host){ ctx.textAlign='right'; ctx.fillStyle=CV.txt; ctx.fillText(host,W-64,H-56); }
+    const blob = await new Promise(res=>c.toBlob(res,'image/png'));
+    const slug = state.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'product';
+    const file = new File([blob],`weet-wat-je-eet-${slug}.png`,{type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file],title:`Weet wat je eet: ${state.title}`}); }catch(e){}
+    }else{
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file.name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    }
+  }finally{ btn.disabled=false; btn.textContent='deel als afbeelding'; }
+}
+
+/* ---------- init ---------- */
+$('#picker').innerHTML = PRODUCTS.map(p=>`<button class="chip" data-id="${p.id}" aria-pressed="false" type="button">${esc(p.name)}</button>`).join('');
+$('#picker').addEventListener('click',e=>{ const b = e.target.closest('.chip'); if(b) selectCurated(b.dataset.id); });
+$('#ownForm').addEventListener('submit',e=>{ e.preventDefault(); ownSearch($('#q').value); });
+$('#hits').addEventListener('click',e=>{ const b = e.target.closest('.hit'); if(b) openHit(state.hits[+b.dataset.i]); });
+$('#pasteToggle').addEventListener('click',()=>{
+  const box=$('#paste'); const open = box.hidden;
+  box.hidden = !open; $('#pasteToggle').setAttribute('aria-expanded', String(open));
+  if(open) $('#pasteText').focus();
+});
+$('#pasteGo').addEventListener('click',runPaste);
+selectCurated('rookworst');
+</script>
+</body>
+</html>

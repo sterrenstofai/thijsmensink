@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>vanavond. Nieuw op jouw streamingdiensten</title>
+<meta name="description" content="Alles wat nieuw is op jouw Nederlandse streamingdiensten, op één plek. Filter op stemming of op titels die je goed vond. Een lab-tool van Thijs Mensink.">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+/* Neue Montreal komt van thijsmensink.nl; werkt zodra die site CORS toestaat op /fonts/*. Tot die tijd valt het terug op de systeemletter. */
+@font-face{font-family:"Neue Montreal";src:url("https://thijsmensink.nl/fonts/NeueMontreal-Light.woff2") format("woff2");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"Neue Montreal";src:url("https://thijsmensink.nl/fonts/NeueMontreal-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Neue Montreal";src:url("https://thijsmensink.nl/fonts/NeueMontreal-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+
+/* Stijl van thijsmensink.nl: altijd rood op papier (geen donkere modus), zichtbaar raster, mono-labels met punt. */
+:root{
+  --paper:#ffffff; --txt:#c0211a; --fill:#cc2219; --on-fill:#ffffff;
+  --line:rgba(192,33,26,.22); --grid:rgba(192,33,26,.035); --blush:#ffd9d3;
+  --soft:color-mix(in srgb,var(--txt) 86%,var(--paper));
+  --f:"Neue Montreal",system-ui,-apple-system,"Helvetica Neue","Segoe UI",sans-serif;
+  --mono:"Roboto Mono",ui-monospace,Menlo,monospace;
+  --gutter:clamp(16px,3.2vw,64px); --maxw:1840px; --ease:cubic-bezier(.2,.7,.1,1);
+  color-scheme:light only;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none !important}
+html{background:var(--paper);scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--txt);font-family:var(--f);font-size:clamp(16px,.9vw + 10px,19px);line-height:1.5;font-weight:500;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+img{max-width:100%}
+:focus-visible{outline:2px solid var(--txt);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* raster */
+.shell{position:relative;max-width:var(--maxw);margin:0 auto;padding-inline:var(--gutter)}
+.gridlines{position:fixed;inset:0;pointer-events:none;z-index:0;display:flex;justify-content:center}
+.gridlines div{width:calc(100% - 2 * var(--gutter));max-width:calc(var(--maxw) - 2 * var(--gutter));display:grid;grid-template-columns:repeat(8,1fr);border-left:1px solid var(--grid)}
+.gridlines span{border-right:1px solid var(--grid)}
+@media (max-width:700px){.gridlines div{grid-template-columns:repeat(4,1fr)}.gridlines span:nth-child(n+5){display:none}}
+main,header,footer{position:relative;z-index:1}
+
+/* labels en knoppen */
+.lbl{display:flex;align-items:center;gap:12px;font:400 .74rem var(--mono);color:var(--soft);margin-bottom:clamp(16px,2.4vw,28px)}
+.lbl::after{content:"";flex:1;height:1px;background:var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 22px;border:1px solid var(--line);font:400 .78rem var(--mono);text-decoration:none;color:var(--txt);background:var(--paper);cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.btn:hover{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn[disabled]:hover{background:var(--paper);color:var(--txt);border-color:var(--line)}
+.pill-btn,.close{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--txt);font:400 .74rem var(--mono);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.pill-btn:hover,.close:hover{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--paper)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:41;background:var(--paper)}
+.top .shell{display:flex;align-items:center;gap:16px;padding-block:14px;border-bottom:1px solid var(--line)}
+.brand{font-weight:500;font-size:1.15rem;letter-spacing:-.03em;text-decoration:none}
+.byline{font:400 .72rem var(--mono);color:var(--soft);text-decoration:none}
+.byline:hover{color:var(--txt)}
+.top .pill-btn{margin-left:auto}
+.pill-btn .stack{display:flex}
+.pill-btn .stack img{width:18px;height:18px;border-radius:5px;margin-left:-5px;box-shadow:0 0 0 2px var(--paper)}
+.pill-btn .stack img:first-child{margin-left:0}
+@media (max-width:560px){.byline{display:none}}
+
+/* hero */
+.hero{padding-block:clamp(28px,4vw,56px) 0}
+.typeline{font:400 .76rem var(--mono);color:var(--soft)}
+h1{margin:clamp(32px,6vw,96px) 0 0;font-weight:500;text-transform:uppercase;font-size:min(12.4vw,10.5rem);line-height:.94;letter-spacing:.004em}
+.statement{margin:clamp(28px,4.5vw,64px) 0 clamp(64px,9vw,140px);max-width:30ch;font-size:clamp(1.3rem,2.6vw,2.4rem);line-height:1.3;letter-spacing:-.01em;color:var(--soft)}
+.statement b{font-weight:500;color:var(--txt)}
+
+/* tabs en filters */
+.tabs{display:flex;gap:clamp(20px,3vw,40px);align-items:baseline;margin-bottom:clamp(24px,3vw,40px)}
+.tab{border:0;background:none;padding:0;font-weight:500;font-size:clamp(2.2rem,7vw,5rem);line-height:1;letter-spacing:-.04em;color:var(--txt);opacity:.28;cursor:pointer;transition:opacity .25s}
+.tab:hover{opacity:.6}
+.tab[aria-selected="true"]{opacity:1}
+.controls{display:grid;gap:16px;margin-bottom:clamp(40px,5vw,72px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--paper)}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:999px;cursor:pointer;font:400 .74rem var(--mono);color:var(--soft);transition:background .2s,color .2s}
+.seg button[aria-pressed="true"]{background:var(--fill);color:var(--on-fill)}
+.hint{font:400 .72rem var(--mono);color:var(--soft);margin:0;max-width:62ch}
+.moods{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--gutter));padding:2px var(--gutter) 4px}
+.moods::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;font-size:.95rem;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.chip:hover{border-color:var(--txt)}
+.chip[aria-pressed="true"]{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
+
+/* op smaak */
+.taste{display:grid;gap:14px;margin-top:clamp(16px,2vw,24px)}
+.taste .lbl{margin-bottom:0}
+.taste-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.taste-head p{margin:0;font-size:1rem;color:var(--soft)}
+.anchors{display:flex;gap:8px;flex-wrap:wrap}
+.anchors:empty{display:none}
+.anchor{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:3px;padding:4px 4px 4px 4px;font-size:.95rem;font-weight:500;background:var(--paper)}
+.anchor img{width:26px;height:39px;object-fit:cover;border-radius:2px;background:var(--blush)}
+.anchor button{border:0;background:none;cursor:pointer;color:var(--soft);font:400 .74rem var(--mono);padding:6px 8px}
+.anchor button:hover{color:var(--txt)}
+.search{position:relative}
+.search input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;font-size:clamp(1.2rem,2vw,1.6rem);font-weight:500;letter-spacing:-.01em;outline:none}
+.search input:focus{border-bottom-color:var(--txt)}
+.search input::placeholder{color:var(--txt);opacity:.35}
+.sugg{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 8px);list-style:none;margin:0;padding:6px;background:var(--paper);border:1px solid var(--line);box-shadow:0 18px 40px rgba(26,8,6,.12);max-width:560px}
+.sugg button{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:6px;cursor:pointer;transition:background .2s}
+.sugg button:hover,.sugg button:focus-visible{background:var(--blush)}
+.sugg img,.sugg .noimg{width:32px;height:48px;object-fit:cover;border-radius:2px;background:var(--blush);flex:none}
+.sugg .st{font-weight:500;font-size:1rem;line-height:1.25}
+.sugg .sm{font:400 .68rem var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+.sugg .msg{padding:10px;font:400 .74rem var(--mono);color:var(--soft)}
+
+/* resultaten */
+.summary{font:400 .74rem var(--mono);color:var(--soft);margin:0 0 clamp(20px,2.4vw,32px);min-height:1.5em;display:flex;align-items:center;gap:12px}
+.summary::after{content:"";flex:1;height:1px;background:var(--line)}
+.summary:empty::after{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:32px 16px}
+@media (min-width:720px){.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:44px 24px}}
+.card{display:block;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;color:var(--txt)}
+.poster{position:relative;aspect-ratio:2/3;border-radius:3px;overflow:hidden;background:var(--blush)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1s var(--ease)}
+.card:hover .poster img{transform:scale(1.05)}
+.plogos{position:absolute;left:8px;bottom:8px;display:flex;gap:4px}
+.plogos img{width:22px;height:22px;border-radius:5px;box-shadow:0 0 0 2px var(--paper)}
+.match{position:absolute;top:8px;left:8px;max-width:calc(100% - 16px);background:var(--fill);color:var(--on-fill);font:400 .62rem var(--mono);text-transform:uppercase;letter-spacing:.05em;border-radius:2px;padding:4px 7px;line-height:1.35}
+.ctitle{font-weight:500;font-size:1.05rem;line-height:1.2;letter-spacing:-.01em;margin:12px 0 4px}
+.cmeta{font:400 .66rem var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+.cadd{color:var(--txt);margin-top:3px}
+.notice{font:400 .72rem var(--mono);color:var(--txt);border:1px solid var(--line);padding:10px 12px;margin:0 0 18px;max-width:62ch}
+
+.skel .poster{animation:pulse 1.4s ease-in-out infinite}
+.skel .bar{height:12px;border-radius:2px;background:var(--blush);margin-top:12px;width:80%}
+.skel .bar.s{width:45%;margin-top:6px}
+@keyframes pulse{50%{opacity:.5}}
+
+.empty{border-top:1px solid var(--line);padding-top:clamp(24px,3vw,40px);max-width:640px}
+.empty h2{font-weight:500;font-size:clamp(1.8rem,4vw,3rem);letter-spacing:-.03em;margin:0 0 12px;line-height:1.05}
+.empty p{margin:0 0 22px;color:var(--soft);font-size:1.05rem}
+
+/* footer */
+.foot{padding-block:clamp(80px,10vw,160px) clamp(24px,3vw,40px)}
+.foot .row{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding-top:24px;border-top:1px solid var(--line);font:400 .74rem var(--mono)}
+.foot .row a{color:var(--soft);text-decoration:none}
+.foot .row a:hover{color:var(--txt)}
+.foot .legal{display:grid;gap:6px;margin-top:22px;font:400 .7rem var(--mono);color:var(--soft);max-width:72ch}
+.foot .legal p{margin:0}
+.foot .end{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px;font:400 .72rem var(--mono);color:var(--soft)}
+
+/* dialogen: zoals de lightbox van de site, papier op papier */
+dialog{border:1px solid var(--line);padding:0;margin:auto;background:var(--paper);color:var(--txt);border-radius:0;width:min(820px,calc(100% - 2 * var(--gutter)));max-width:none;max-height:calc(100% - 40px);overflow:auto}
+dialog::backdrop{background:rgba(255,255,255,.9)}
+@media (max-width:700px){dialog{width:100%;height:100%;max-height:none;border:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}
+html:has(dialog[open]){overflow:hidden}
+.dhero{position:relative;aspect-ratio:16/9;background:var(--blush) center/cover no-repeat}
+.close{position:absolute;z-index:2;top:12px;right:12px}
+.dbody{padding:clamp(20px,3vw,36px) clamp(18px,3vw,40px) clamp(28px,4vw,48px);display:grid;gap:16px}
+.dbody h2{font-weight:500;font-size:clamp(2rem,5.4vw,3.4rem);letter-spacing:-.035em;line-height:1;margin:0}
+.dmeta{font:400 .7rem var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin:0}
+.dgenres{display:flex;gap:6px;flex-wrap:wrap}
+.dgenres span{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font:400 .7rem var(--mono);color:var(--soft)}
+.dover{margin:0;max-width:60ch;font-size:clamp(1rem,1.1vw + .6rem,1.15rem);line-height:1.5}
+.dbody h3{display:flex;align-items:center;gap:12px;font:400 .74rem var(--mono);color:var(--soft);margin:8px 0 0}
+.dbody h3::before{content:"."}
+.dbody h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.where{display:flex;gap:8px;flex-wrap:wrap}
+.where span{display:inline-flex;align-items:center;gap:10px;font-size:.95rem;font-weight:500;border:1px solid var(--line);border-radius:3px;padding:4px 12px 4px 4px}
+.where span.off{opacity:.45}
+.where img{width:28px;height:28px;border-radius:6px}
+.dactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+
+.pbody{padding:clamp(24px,3vw,40px) clamp(18px,3vw,40px);display:grid;gap:18px}
+.pbody h2{font-weight:500;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.035em;line-height:1;margin:0}
+.pbody > p{margin:0;color:var(--soft)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ptile{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--paper);border-radius:3px;padding:6px;text-align:left;cursor:pointer;font-size:.92rem;font-weight:500;line-height:1.2;transition:background .2s,color .2s,border-color .2s}
+.ptile:hover{border-color:var(--txt)}
+.ptile img{width:34px;height:34px;border-radius:6px;flex:none}
+.ptile[aria-pressed="true"]{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
+.pfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--line)}
+.pfoot span{font:400 .72rem var(--mono);color:var(--soft)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== lab-stijl (zelfde als Wat kost 2027 mij?) ===== */
+:root{--deep:#1a0806;--on-deep:#fff1ec;--sky:#a3cff5;--edge:rgba(192,33,26,.55);--good:#1a7a49}
+.gridlines{display:none}
+.top{color:var(--txt);border-bottom:1.5px solid var(--txt);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.lbl{color:var(--txt);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.lbl::after{height:1.5px;background:var(--txt)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* kop */
+.hero{position:relative;overflow:hidden;margin:clamp(20px,4vw,36px) 0 0!important;padding:clamp(28px,5vw,56px) clamp(24px,5vw,56px) clamp(32px,5vw,64px)!important;background:var(--fill);color:var(--on-fill);border-radius:8px}
+.hero h1,.hero p{position:relative;z-index:1;color:var(--on-fill)!important}
+.hero h1{font-weight:500}
+.hero .yr{position:absolute;right:-.04em;bottom:-.2em;font-family:var(--f-body);font-weight:500;font-size:clamp(9rem,30vw,19rem);line-height:.8;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.38);pointer-events:none;user-select:none;white-space:nowrap}
+.ln{display:block;overflow:hidden;padding-bottom:.06em}
+.ln>span{display:block;animation:lrise .9s cubic-bezier(.2,.7,.1,1) both}
+.ln:nth-child(2)>span{animation-delay:.08s}
+.hero p{animation:lfade .9s .25s cubic-bezier(.2,.7,.1,1) both}
+@keyframes lrise{from{transform:translateY(105%)}to{transform:none}}
+@keyframes lfade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:700px){.hero{padding-bottom:calc(32px + 30vw)!important}.hero .yr{font-size:40vw;bottom:-.18em}}
+/* ticker */
+.tick{margin:12px 0 0;overflow:hidden;border-top:1.5px solid var(--txt);border-bottom:1.5px solid var(--txt);white-space:nowrap;font:500 .74rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+.tick div{display:inline-flex;gap:28px;padding:10px 0;animation:ltick 48s linear infinite}
+.tick span{display:inline-flex;align-items:center;gap:28px}
+.tick span::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--fill)}
+.tick b{font-weight:600;color:var(--fill)}
+@keyframes ltick{to{transform:translateX(-50%)}}
+/* stappen */
+.step{margin:clamp(22px,4vw,32px) 0 0;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--blush) 30%,var(--paper))}
+.step-h{display:flex;align-items:center;gap:14px;padding:12px clamp(16px,4vw,24px);background:var(--deep);color:var(--on-deep)}
+.step-h b{font:500 .9rem var(--f-mono);padding:5px 11px;border-radius:999px;background:var(--fill);color:var(--on-fill)}
+.step-h h2{margin:0;font-weight:500;font-size:1.25rem;letter-spacing:-.01em}
+.step-h span{margin-left:auto;font:400 .7rem var(--f-mono);opacity:.8;text-align:right}
+.step-b{padding:clamp(16px,4vw,24px)}
+@media (max-width:560px){.step-h span{display:none}}
+/* knoppen en velden */
+.chip,.seg button{border:1.5px solid var(--edge)!important;background:var(--paper);font-weight:500;transition:background .2s,color .2s,border-color .2s,transform .12s}
+.chip:active,.seg button:active,.btn:active{transform:scale(.96)}
+.chip[aria-pressed="true"]{background:var(--fill);border-color:var(--fill)!important}
+.field{border:1.5px solid var(--edge)}
+.btn{border-radius:999px;font-weight:500}
+.btn.ghost{border:1.5px solid var(--edge)}
+/* uitkomst */
+.verdict{padding:clamp(24px,5vw,44px)!important;background:var(--fill);color:var(--on-fill);border:0!important;border-radius:8px}
+.verdict .what,.verdict .vs{color:rgba(255,255,255,.82)!important}
+.side{border:0!important;border-radius:10px;background:color-mix(in srgb,var(--blush) 30%,var(--paper))}
+.side.home{background:color-mix(in srgb,var(--blush) 62%,var(--paper))}
+.side-head{display:inline-block;padding:5px 11px;border-radius:999px;background:var(--deep);color:var(--on-deep);font-weight:500}
+.count{border-top:1.5px solid var(--txt)}
+footer{border-top:1.5px solid var(--txt)!important}
+.embed .tick{display:none}
+@media (prefers-reduced-motion:reduce){.ln>span,.hero p,.tick div{animation:none}}
+/* vanavond-specifiek */
+:root{--f-body:var(--f);--f-mono:var(--mono)}
+@media (min-width:701px){.hero .yr{font-size:clamp(8rem,20vw,14rem)}}
+.top{border-bottom:0!important;text-transform:none;letter-spacing:0;color:var(--txt)}
+.top .shell{border-bottom:1.5px solid var(--txt)}
+.hero h1{margin:0;text-transform:uppercase;font-size:min(11vw,8.5rem);line-height:.94}
+.hero .statement{margin:clamp(20px,3vw,36px) 0 0;color:var(--on-fill)}
+.hero .statement b{color:var(--on-fill)}
+.hero .typeline{color:rgba(255,255,255,.85);margin:0 0 clamp(20px,3vw,40px);position:relative;z-index:1}
+.lead{margin-bottom:clamp(32px,5vw,56px)}
+.tabs{margin-top:clamp(36px,5vw,64px)}
+.seg{border:1.5px solid var(--edge)}
+.seg button{border:0!important;background:transparent;color:var(--txt)}
+.seg button[aria-pressed="true"]{background:var(--fill);color:var(--on-fill)}
+.chip{font-size:.95rem}
+.step .controls{margin-bottom:0}
+.step-b .moods{margin:0 calc(-1 * clamp(16px,4vw,24px));padding:2px clamp(16px,4vw,24px) 4px}
+.step-b .taste{margin-top:0}
+.step-b .search input{border-bottom:1.5px solid var(--edge)}
+.results-wrap{margin-top:clamp(32px,5vw,56px)}
+.summary{color:var(--txt);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.summary::after{height:1.5px;background:var(--txt)}
+.match{font-weight:500}
+.notice{border:0;background:color-mix(in srgb,var(--blush) 62%,var(--paper));border-radius:8px}
+.anchor{border:0;background:var(--paper);border-radius:8px;box-shadow:0 0 0 1.5px var(--edge)}
+dialog{border:0;border-radius:10px;box-shadow:0 30px 80px rgba(26,8,6,.25)}
+.pill-btn,.close{border:1.5px solid var(--edge)}
+.ptile{border:0;background:color-mix(in srgb,var(--blush) 30%,var(--paper));border-radius:8px}
+.foot .row{border-top:1.5px solid var(--txt)}
+.step{overflow:visible}.step-h{border-radius:10px 10px 0 0}
+.sugg{border:0;border-radius:8px}
+dialog:focus,dialog:focus-visible{outline:none}
+</style>
+</head>
+<body>
+<div class="gridlines" aria-hidden="true"><div><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+
+<header class="top">
+  <div class="shell">
+    <span class="brand">vanavond.</span>
+    <a class="byline" href="https://thijsmensink.nl/#lab">lab-tool van Thijs Mensink ↗</a>
+    <button class="pill-btn" id="platformBtn" type="button"><span class="stack" id="platformStack"></span><span id="platformLabel">mijn platforms</span></button>
+  </div>
+</header>
+
+<main>
+  <section class="shell lead">
+    <div class="hero">
+      <span class="yr" aria-hidden="true">20:30</span>
+      <div class="typeline">.lab / nieuw op jouw streamingdiensten</div>
+      <h1 aria-label="Wat kijk je vanavond?"><span class="ln"><span>Wat kijk je</span></span><span class="ln"><span>vanavond?</span></span></h1>
+      <p class="statement"><b>Alles wat nieuw is op jouw abonnementen, op één plek.</b> Filter op stemming, of op titels die je goed vond.</p>
+    </div>
+    <div class="tick" aria-hidden="true"><div><span>nieuw <b>deze week en deze maand</b></span><span>alleen <b>jouw abonnementen</b></span><span>filter op <b>stemming</b></span><span>noem <b>drie titels</b> die je goed vond</span><span>data <b>TMDB en JustWatch</b></span><span>kost je <b>€0</b></span><span>nieuw <b>deze week en deze maand</b></span><span>alleen <b>jouw abonnementen</b></span><span>filter op <b>stemming</b></span><span>noem <b>drie titels</b> die je goed vond</span><span>data <b>TMDB en JustWatch</b></span><span>kost je <b>€0</b></span></div></div>
+  </section>
+
+  <section class="shell">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="new" aria-selected="true">nieuw</button>
+      <button class="tab" role="tab" data-tab="foryou" aria-selected="false">voor jou</button>
+    </div>
+
+    <div class="controls" aria-label="Filters">
+     <div class="step">
+      <div class="step-h"><b>01</b><h2>Wat zoek je?</h2><span>soort, periode, stemming</span></div>
+      <div class="step-b" style="display:grid;gap:16px">
+      <div class="row">
+        <div class="seg" id="typeSeg" role="group" aria-label="Soort">
+          <button type="button" data-v="all">alles</button>
+          <button type="button" data-v="tv">series</button>
+          <button type="button" data-v="movie">films</button>
+        </div>
+        <div class="seg" id="periodSeg" role="group" aria-label="Periode">
+          <button type="button" data-v="vers">deze week</button>
+          <button type="button" data-v="recent">deze maand</button>
+        </div>
+      </div>
+      <p class="hint" id="periodHint"></p>
+      <div class="moods" id="moods" role="group" aria-label="Stemming"></div>
+      </div>
+     </div>
+     <div class="step">
+      <div class="step-h"><b>02</b><h2>Op smaak</h2><span>tot drie titels</span></div>
+      <div class="step-b">
+      <div class="taste">
+        <div class="taste-head">
+          <p>Noem tot drie titels die je goed vond.</p>
+          <div class="seg" id="sortSeg" role="group" aria-label="Sorteren">
+            <button type="button" data-v="taste">op smaak</button>
+            <button type="button" data-v="pop">nieuwste</button>
+          </div>
+        </div>
+        <div class="anchors" id="anchors"></div>
+        <div class="search">
+          <label class="sr" for="q">Zoek een serie of film die je goed vond</label>
+          <input id="q" type="search" autocomplete="off" placeholder="Zoek een serie of film">
+          <ul class="sugg" id="sugg" hidden></ul>
+        </div>
+      </div>
+      </div>
+     </div>
+    </div>
+
+    <div class="results-wrap">
+    <p class="summary" id="summary" aria-live="polite"></p>
+    <div id="results"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="shell">
+    <div class="row">
+      <span>Saving the world from boring ideas.</span>
+      <a href="https://thijsmensink.nl/#lab">meer tools in het lab ↗</a>
+    </div>
+    <div class="legal">
+      <p>Data van TMDB, beschikbaarheid per platform via JustWatch. Deze site gebruikt de TMDB API maar is niet goedgekeurd of gecertificeerd door TMDB.</p>
+      <p>Of iets op een platform staat, kan per dag veranderen. Je keuzes worden alleen in deze browser bewaard.</p>
+    </div>
+    <div class="end">
+      <span>© 2026 Thijs Mensink, The Netherlands</span>
+      <span>Maak waar, wie je bent.</span>
+    </div>
+  </div>
+</footer>
+
+<dialog id="detail" aria-label="Details"></dialog>
+
+<dialog id="platforms" aria-labelledby="pTitle">
+  <div class="pbody">
+    <div class="lbl">.jouw abonnementen</div>
+    <h2 id="pTitle">Welke abonnementen heb je?</h2>
+    <p>Je ziet daarna alleen wat je echt kunt kijken.</p>
+    <div class="plist" id="plist"></div>
+    <div class="pfoot">
+      <span id="pCount"></span>
+      <button class="btn" id="pSave" type="button">opslaan</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const KEY = '5a0b2bbcce8b3342c30c4351180bf81c';
+const API = 'https://api.themoviedb.org/3';
+const IMG = 'https://image.tmdb.org/t/p/';
+const TV_EXCLUDE = '10763,10766,10767'; // nieuws, soap, talkshow (reality mag erin)
+
+const MOODS = [
+  { key:'licht', label:'Iets lichts',
+    movie:{ with_genres:'35|10751|16', without_genres:'27,53,10752' },
+    tv:{ with_genres:'35|10751|16', without_genres:'80,10768' } },
+  { key:'spanning', label:'Op het puntje van je stoel',
+    movie:{ with_genres:'53|80|9648' },
+    tv:{ with_genres:'80|9648|10759' } },
+  { key:'weg', label:'Even weg van hier',
+    movie:{ with_genres:'878|14|12' },
+    tv:{ with_genres:'10765' } },
+  { key:'raak', label:'Iets dat blijft hangen',
+    movie:{ with_genres:'18', 'vote_average.gte':'7.2', 'vote_count.gte':'40' },
+    tv:{ with_genres:'18', 'vote_average.gte':'7.4', 'vote_count.gte':'15' } },
+  { key:'kort', label:'Past in één avond',
+    movie:{ 'with_runtime.gte':'60', 'with_runtime.lte':'105' },
+    tv:{ with_type:'2' } },
+  { key:'echt', label:'Echt gebeurd',
+    movie:{ with_genres:'99|36' },
+    tv:{ with_genres:'99' } }
+];
+
+const GENRE_EQ = { 10759:[28,12], 10765:[878,14], 10768:[10752,36] };
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso = d => d.toISOString().slice(0,10);
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
+const store = {
+  get(k, f){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; }catch(e){ return f; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+const cache = new Map();
+function tmdb(path, params = {}, lang = 'nl-NL'){
+  const u = new URL(API + path);
+  u.searchParams.set('api_key', KEY);
+  if (lang) u.searchParams.set('language', lang);
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== '') u.searchParams.set(k, v);
+  }
+  const key = u.toString();
+  if (cache.has(key)) return cache.get(key);
+  const p = fetch(key).then(r => { if (!r.ok) throw new Error('TMDB ' + r.status); return r.json(); });
+  cache.set(key, p);
+  p.catch(() => cache.delete(key));
+  return p;
+}
+
+async function pool(arr, n, fn){
+  let i = 0;
+  const workers = Array.from({ length: Math.min(n, arr.length) }, async () => {
+    while (i < arr.length) { const j = i++; await fn(arr[j]); }
+  });
+  await Promise.all(workers);
+}
+
+function norm(it, t){
+  return {
+    key: t + '-' + it.id, id: it.id, type: t,
+    title: it.name || it.title || '',
+    date: it.first_air_date || it.release_date || '',
+    poster: it.poster_path, backdrop: it.backdrop_path,
+    vote: it.vote_average || 0, votes: it.vote_count || 0,
+    popularity: it.popularity || 0,
+    genres: it.genre_ids || [],
+    providers: new Set(), because: null, score: 0
+  };
+}
+
+function expand(ids){
+  const s = new Set();
+  for (const g of ids) { s.add(g); (GENRE_EQ[g] || []).forEach(x => s.add(x)); }
+  return s;
+}
+
+/* ---------- state ---------- */
+const S = {
+  providers: store.get('vanavond.providers', []),
+  anchors: store.get('vanavond.anchors', []),
+  allProviders: [],
+  tab: 'new', type: 'all', period: 'vers', mood: null, sort: 'taste',
+  loadId: 0, items: new Map()
+};
+
+/* ---------- data ---------- */
+function discoverParams(type, pid){
+  const m = S.mood ? MOODS.find(x => x.key === S.mood)[type] : {};
+  const p = {
+    watch_region: 'NL', with_watch_providers: String(pid),
+    with_watch_monetization_types: 'flatrate',
+    sort_by: 'popularity.desc', include_adult: 'false', page: 1
+  };
+  if (type === 'tv') {
+    p['air_date.gte'] = daysAgo(S.period === 'vers' ? 7 : 30);
+    p['air_date.lte'] = daysAgo(0);
+    p.without_genres = [TV_EXCLUDE, m.without_genres].filter(Boolean).join(',');
+  } else {
+    p['primary_release_date.gte'] = daysAgo(S.period === 'vers' ? 60 : 180);
+    p['primary_release_date.lte'] = daysAgo(0);
+    if (m.without_genres) p.without_genres = m.without_genres;
+  }
+  for (const [k, v] of Object.entries(m)) if (k !== 'without_genres') p[k] = v;
+  return p;
+}
+
+let recsCache = { sig: '', p: null };
+function loadRecs(){
+  const sig = S.anchors.map(a => a.key).join(',');
+  if (recsCache.sig === sig && recsCache.p) return recsCache.p;
+  const p = (async () => {
+    const map = new Map();
+    const jobs = [];
+    for (const a of S.anchors) for (const page of [1, 2]) {
+      jobs.push(tmdb(`/${a.type}/${a.id}/recommendations`, { page }).then(r => ({ a, r })).catch(() => null));
+    }
+    for (const j of await Promise.all(jobs)) {
+      if (!j) continue;
+      for (const it of j.r.results || []) {
+        const t = it.media_type || j.a.type;
+        if (t !== 'tv' && t !== 'movie') continue;
+        const k = t + '-' + it.id;
+        if (S.anchors.some(a => a.key === k)) continue;
+        let x = map.get(k);
+        if (!x) { x = { item: norm(it, t), from: j.a.title, count: 0 }; map.set(k, x); }
+        x.count++;
+      }
+    }
+    return map;
+  })();
+  recsCache = { sig, p };
+  return p;
+}
+
+function anchorProfile(){
+  const s = new Set();
+  for (const a of S.anchors) expand(a.genres || []).forEach(g => s.add(g));
+  return s;
+}
+
+async function loadRecentFallback(){
+  const types = S.type === 'all' ? ['tv', 'movie'] : [S.type];
+  const jobs = [];
+  for (const t of types) for (const pr of S.providers) {
+    jobs.push(tmdb(`/discover/${t}`, discoverParams(t, pr.id)).then(r => ({ t, pr, r })));
+  }
+  const settled = await Promise.allSettled(jobs);
+  const ok = settled.filter(s => s.status === 'fulfilled').map(s => s.value);
+  if (!ok.length && jobs.length) throw new Error('Geen data');
+
+  const map = new Map();
+  for (const { t, pr, r } of ok) {
+    for (const it of r.results || []) {
+      if (!it.poster_path) continue;
+      const k = t + '-' + it.id;
+      let x = map.get(k);
+      if (!x) { x = norm(it, t); map.set(k, x); }
+      x.providers.add(pr.id);
+    }
+  }
+  const items = [...map.values()];
+
+  if (S.anchors.length) {
+    const recs = await loadRecs();
+    const prof = anchorProfile();
+    for (const x of items) {
+      const hit = recs.get(x.key);
+      if (hit) x.because = hit.from;
+      let overlap = 0;
+      for (const g of expand(x.genres)) if (prof.has(g)) overlap++;
+      x.score = (hit ? 100 + hit.count * 10 : 0) + overlap * 8 + x.vote;
+    }
+  }
+  const byTaste = S.anchors.length && S.sort === 'taste';
+  items.sort(byTaste ? (a, b) => b.score - a.score || b.popularity - a.popularity
+                     : (a, b) => b.popularity - a.popularity);
+  return items;
+}
+
+async function applyTaste(items){
+  if (!S.anchors.length) return;
+  const recs = await loadRecs();
+  const prof = anchorProfile();
+  for (const x of items) {
+    const hit = recs.get(x.key);
+    if (hit) x.because = hit.from;
+    let overlap = 0;
+    for (const g of expand(x.genres)) if (prof.has(g)) overlap++;
+    x.score = (hit ? 100 + hit.count * 10 : 0) + overlap * 8 + x.vote;
+  }
+}
+
+async function loadNew(){
+  S.notice = '';
+  const days = S.period === 'vers' ? 7 : 30;
+  let data = null;
+  try {
+    const r = await fetch(`/api/nieuw?providers=${S.providers.map(p => p.id).join(',')}&type=${S.type}&days=${days}`);
+    if (r.ok) data = await r.json();
+  } catch (e) {}
+  const st = data && data.status;
+  if (!st || !st.ready) {
+    S.mode = 'fallback';
+    S.since = st && st.since;
+    return loadRecentFallback();
+  }
+  S.mode = 'tracked';
+  if (st.ready < st.requested) S.notice = 'Een paar van je platforms volgen we nog maar kort. Daar kan nog iets ontbreken.';
+  const items = (data.items || []).filter(a => a.poster).map(a => {
+    const x = norm({ id: a.id, name: a.title, first_air_date: a.date, poster_path: a.poster, backdrop_path: a.backdrop,
+      vote_average: a.vote, vote_count: a.votes, popularity: a.pop, genre_ids: a.genres }, a.type);
+    (a.providers || []).forEach(id => x.providers.add(id));
+    x.added = a.at;
+    return x;
+  }).filter(moodMatch);
+  await applyTaste(items);
+  const byTaste = S.anchors.length && S.sort === 'taste';
+  items.sort(byTaste ? (a, b) => b.score - a.score || b.added - a.added
+                     : (a, b) => b.added - a.added || b.popularity - a.popularity);
+  return items;
+}
+
+function addedLabel(ms){
+  const d = new Date(ms), now = new Date();
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 864e5);
+  if (diff <= 0) return 'vandaag';
+  if (diff === 1) return 'gisteren';
+  return d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+}
+
+function hintText(){
+  const n = S.period === 'vers' ? 7 : 30;
+  if (S.mode !== 'fallback') return `Titels die in de afgelopen ${n} dagen aan jouw diensten zijn toegevoegd.`;
+  const since = S.since ? new Date(S.since).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }) : null;
+  return (since ? `We volgen jouw diensten sinds ${since}.` : 'We beginnen nu met het volgen van jouw diensten.') +
+    ' Tot de eerste volle ronde klaar is, zie je hier wat recent is verschenen: series met een nieuwe aflevering, films uit de afgelopen maanden.';
+}
+
+function moodMatch(x){
+  if (!S.mood) return true;
+  const m = MOODS.find(k => k.key === S.mood);
+  if (m.key === 'kort') return x.type === 'movie';
+  const c = m[x.type];
+  const g = new Set(x.genres);
+  if (c.with_genres && !c.with_genres.split('|').some(id => g.has(+id))) return false;
+  if (c.without_genres && c.without_genres.split(',').some(id => g.has(+id))) return false;
+  if (c['vote_average.gte'] && x.vote < +c['vote_average.gte']) return false;
+  return true;
+}
+
+async function loadForYou(){
+  const recs = await loadRecs();
+  let cands = [...recs.values()]
+    .filter(r => S.type === 'all' || r.item.type === S.type)
+    .filter(r => r.item.poster && moodMatch(r.item));
+  cands.sort((a, b) => b.count - a.count || b.item.popularity - a.item.popularity);
+  cands = cands.slice(0, 80);
+
+  const sel = new Set(S.providers.map(p => p.id));
+  const out = [];
+  await pool(cands, 8, async c => {
+    try {
+      const r = await tmdb(`/${c.item.type}/${c.item.id}/watch/providers`, {}, null);
+      const flat = (r.results && r.results.NL && r.results.NL.flatrate) || [];
+      const ids = flat.map(f => f.provider_id).filter(id => sel.has(id));
+      if (ids.length) {
+        const x = c.item;
+        ids.forEach(id => x.providers.add(id));
+        x.because = c.from;
+        x.score = c.count;
+        out.push(x);
+      }
+    } catch (e) {}
+  });
+  out.sort((a, b) => b.score - a.score || b.vote - a.vote);
+  return out;
+}
+
+async function loadAllProviders(){
+  try {
+    const r = await fetch('/api/providers');
+    if (r.ok) { const j = await r.json(); if (j.list && j.list.length) { S.allProviders = j.list; return; } }
+  } catch (e) {}
+  const [tv, mv] = await Promise.all([
+    tmdb('/watch/providers/tv', { watch_region: 'NL' }),
+    tmdb('/watch/providers/movie', { watch_region: 'NL' })
+  ]);
+  const skip = /with ads|channel|google play|amazon video|rakuten|path[eé] thuis|microsoft store|^youtube$/i;
+  const map = new Map();
+  for (const p of [...(tv.results || []), ...(mv.results || [])]) {
+    if (skip.test(p.provider_name) || !p.logo_path) continue;
+    const prio = (p.display_priorities && p.display_priorities.NL != null) ? p.display_priorities.NL : (p.display_priority ?? 999);
+    const prev = map.get(p.provider_id);
+    if (!prev || prio < prev.prio) map.set(p.provider_id, { id: p.provider_id, name: p.provider_name, logo: p.logo_path, prio });
+  }
+  S.allProviders = [...map.values()].sort((a, b) => a.prio - b.prio).slice(0, 30);
+}
+
+/* ---------- render ---------- */
+function setPressed(seg, v){
+  seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+}
+
+function renderControls(){
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === S.tab)));
+  setPressed($('#typeSeg'), S.type);
+  setPressed($('#periodSeg'), S.period);
+  setPressed($('#sortSeg'), S.sort);
+
+  const isNew = S.tab === 'new';
+  $('#periodSeg').hidden = !isNew;
+  $('#periodHint').hidden = !isNew;
+  $('#periodHint').textContent = hintText();
+  $('#sortSeg').hidden = !(isNew && S.anchors.length);
+
+  $('#moods').innerHTML = MOODS.map(m =>
+    `<button type="button" class="chip" data-mood="${m.key}" aria-pressed="${S.mood === m.key}">${esc(m.label)}</button>`
+  ).join('');
+
+  $('#anchors').innerHTML = S.anchors.map(a =>
+    `<span class="anchor">${a.poster ? `<img src="${IMG}w92${a.poster}" alt="">` : ''}${esc(a.title)}<button type="button" data-remove="${a.key}" aria-label="${esc(a.title)} verwijderen">✕</button></span>`
+  ).join('');
+
+  const stack = S.providers.slice(0, 4).map(p => `<img src="${IMG}w92${p.logo}" alt="">`).join('');
+  $('#platformStack').innerHTML = stack;
+  $('#platformLabel').textContent = S.providers.length ? `${S.providers.length} ${S.providers.length === 1 ? 'platform' : 'platforms'}` : 'kies je platforms';
+}
+
+function providerNames(){
+  const n = S.providers.map(p => p.name);
+  if (n.length <= 3) return n.length > 1 ? n.slice(0, -1).join(', ') + ' en ' + n[n.length - 1] : n.join('');
+  return n.slice(0, 2).join(', ') + ` en ${n.length - 2} andere`;
+}
+
+function showSkeleton(){
+  $('#summary').textContent = 'Even zoeken…';
+  $('#results').innerHTML = `<div class="grid">${Array.from({ length: 10 }, () =>
+    `<div class="skel"><div class="poster"></div><div class="bar"></div><div class="bar s"></div></div>`).join('')}</div>`;
+}
+
+function cardHtml(x){
+  const sel = new Map(S.providers.map(p => [p.id, p]));
+  const logos = [...x.providers].filter(id => sel.has(id)).slice(0, 4)
+    .map(id => `<img src="${IMG}w92${sel.get(id).logo}" alt="${esc(sel.get(id).name)}">`).join('');
+  const year = x.date ? x.date.slice(0, 4) : '';
+  const rating = x.votes >= 5 && x.vote ? `  ★ ${x.vote.toFixed(1)}` : '';
+  return `<button type="button" class="card" data-key="${x.key}">
+    <div class="poster">
+      <img src="${IMG}w342${x.poster}" alt="" loading="lazy">
+      ${x.because ? `<span class="match">Lijkt op ${esc(x.because)}</span>` : ''}
+      <span class="plogos">${logos}</span>
+    </div>
+    <div class="ctitle">${esc(x.title)}</div>
+    <div class="cmeta">${x.type === 'tv' ? 'serie' : 'film'}${year ? ', ' + year : ''}${rating}</div>
+    ${x.added ? `<div class="cmeta cadd">toegevoegd ${addedLabel(x.added)}</div>` : ''}
+  </button>`;
+}
+
+function renderGrid(items){
+  S.items = new Map(items.map(x => [x.key, x]));
+  $('#periodHint').textContent = hintText();
+  const n = items.length;
+  if (!n) {
+    $('#summary').textContent = '';
+    $('#results').innerHTML = S.tab === 'new'
+      ? `<div class="empty"><h2>Niets gevonden met deze filters.</h2><p>Zet de stemming uit of kies deze maand voor een langere periode.</p><button class="btn" type="button" data-act="reset">filters wissen</button></div>`
+      : `<div class="empty"><h2>Geen tips op jouw platforms.</h2><p>Wat lijkt op deze titels staat nu niet op je abonnementen. Probeer een andere titel of zet de stemming uit.</p></div>`;
+    return;
+  }
+  const word = n === 1 ? 'titel' : 'titels';
+  $('#periodHint').textContent = hintText();
+  const per = S.period === 'vers' ? 'deze week' : 'deze maand';
+  $('#summary').textContent = S.tab === 'new'
+    ? (S.mode === 'tracked' ? `${n} ${word} ${per} toegevoegd aan ${providerNames()}.` : `${n} ${word} op ${providerNames()}.`)
+    : `${n} ${word} op jouw platforms die lijken op ${S.anchors.map(a => a.title).join(', ')}.`;
+  const note = S.tab === 'new' && S.notice ? `<p class="notice">${esc(S.notice)}</p>` : '';
+  $('#results').innerHTML = note + `<div class="grid">${items.map(cardHtml).join('')}</div>`;
+}
+
+function renderError(){
+  $('#summary').textContent = '';
+  $('#results').innerHTML = `<div class="empty"><h2>TMDB reageert niet.</h2><p>Controleer je internetverbinding en probeer het opnieuw.</p><button class="btn" type="button" data-act="retry">opnieuw proberen</button></div>`;
+}
+
+async function refresh(){
+  const id = ++S.loadId;
+  renderControls();
+  if (!S.providers.length) {
+    $('#summary').textContent = '';
+    $('#results').innerHTML = `<div class="empty"><h2>Kies eerst je platforms.</h2><p>Dan zie je alleen wat je met jouw abonnementen kunt kijken.</p><button class="btn" type="button" data-act="platforms">platforms kiezen</button></div>`;
+    return;
+  }
+  if (S.tab === 'foryou' && !S.anchors.length) {
+    $('#summary').textContent = '';
+    $('#results').innerHTML = `<div class="empty"><h2>Wat vond je goed?</h2><p>Zoek hierboven een serie of film die je goed vond. Dan zie je hier wat erop lijkt en op jouw platforms staat, nieuw of niet.</p><button class="btn" type="button" data-act="focus">titel zoeken</button></div>`;
+    return;
+  }
+  showSkeleton();
+  try {
+    const items = S.tab === 'new' ? await loadNew() : await loadForYou();
+    if (id !== S.loadId) return;
+    renderGrid(items);
+  } catch (e) {
+    if (id !== S.loadId) return;
+    renderError();
+  }
+}
+
+/* ---------- detail ---------- */
+const detail = $('#detail');
+function fmtRuntime(min){
+  if (!min) return '';
+  const h = Math.floor(min / 60), m = min % 60;
+  return h ? `${h}u${m ? ' ' + m + 'm' : ''}` : `${m}m`;
+}
+function fmtDate(s){
+  if (!s) return '';
+  return new Date(s + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+}
+
+async function openDetail(x){
+  detail.innerHTML = `<div class="dhero" style="background-image:url('${x.backdrop ? IMG + 'w780' + x.backdrop : ''}')"><button class="close" type="button" aria-label="Sluiten">sluit ✕</button></div><div class="dbody"><h2>${esc(x.title)}</h2><p class="dmeta">Even laden…</p></div>`;
+  if (!detail.open) detail.showModal();
+  try {
+    const d = await tmdb(`/${x.type}/${x.id}`, { append_to_response: 'watch/providers,videos', include_video_language: 'nl,en,null' });
+    let overview = d.overview;
+    if (!overview) { try { overview = (await tmdb(`/${x.type}/${x.id}`, {}, 'en-US')).overview; } catch (e) {} }
+
+    const nl = d['watch/providers'] && d['watch/providers'].results && d['watch/providers'].results.NL;
+    const flat = (nl && nl.flatrate) || [];
+    const sel = new Set(S.providers.map(p => p.id));
+    const where = flat.length
+      ? flat.slice().sort((a, b) => sel.has(b.provider_id) - sel.has(a.provider_id))
+          .map(f => `<span class="${sel.has(f.provider_id) ? '' : 'off'}"><img src="${IMG}w92${f.logo_path}" alt="">${esc(f.provider_name)}</span>`).join('')
+      : `<span class="off">Nu niet in een abonnement te zien</span>`;
+
+    const vids = (d.videos && d.videos.results) || [];
+    const trailer = vids.find(v => v.site === 'YouTube' && v.type === 'Trailer') || vids.find(v => v.site === 'YouTube' && v.type === 'Teaser');
+
+    const year = (d.first_air_date || d.release_date || '').slice(0, 4);
+    const meta = [x.type === 'tv' ? 'serie' : 'film', year];
+    if (x.type === 'tv') {
+      if (d.number_of_seasons) meta.push(d.number_of_seasons === 1 ? '1 seizoen' : d.number_of_seasons + ' seizoenen');
+    } else if (d.runtime) meta.push(fmtRuntime(d.runtime));
+    if (d.vote_count >= 5 && d.vote_average) meta.push('★ ' + d.vote_average.toFixed(1));
+
+    let latest = x.added ? `<p class="dmeta">Toegevoegd ${addedLabel(x.added)}</p>` : '';
+    const ep = d.last_episode_to_air;
+    if (x.type === 'tv' && ep && ep.air_date) {
+      latest += `<p class="dmeta">Laatste aflevering: seizoen ${ep.season_number}, aflevering ${ep.episode_number} (${fmtDate(ep.air_date)})</p>`;
+    }
+
+    const name = d.name || d.title || x.title;
+    const title = esc(name);
+    detail.innerHTML = `
+      <div class="dhero" style="background-image:url('${d.backdrop_path ? IMG + 'w780' + d.backdrop_path : ''}')"><button class="close" type="button" aria-label="Sluiten">sluit ✕</button></div>
+      <div class="dbody">
+        <h2>${title}</h2>
+        <p class="dmeta">${esc(meta.filter(Boolean).join(', '))}</p>
+        ${latest}
+        ${(d.genres || []).length ? `<div class="dgenres">${d.genres.map(g => `<span>${esc(g.name)}</span>`).join('')}</div>` : ''}
+        ${overview ? `<p class="dover">${esc(overview)}</p>` : ''}
+        <h3>Te zien op</h3>
+        <div class="where">${where}</div>
+        <div class="dactions">
+          <button class="btn" type="button" data-act="more">meer zoals dit ↗</button>
+          ${trailer ? `<a class="btn ghost" href="https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}" target="_blank" rel="noopener">trailer ↗</a>` : ''}
+          ${nl && nl.link ? `<a class="btn ghost" href="${esc(nl.link)}" target="_blank" rel="noopener">justwatch ↗</a>` : ''}
+        </div>
+      </div>`;
+    detail.dataset.key = x.key;
+    detail._anchor = { key: x.key, id: x.id, type: x.type, title: name, poster: d.poster_path || x.poster, genres: (d.genres || []).map(g => g.id) };
+  } catch (e) {
+    detail.querySelector('.dmeta').textContent = 'Details laden lukt nu niet. Probeer het later opnieuw.';
+  }
+}
+
+detail.addEventListener('click', e => {
+  if (e.target === detail || e.target.closest('.close')) { detail.close(); return; }
+  if (e.target.closest('[data-act="more"]') && detail._anchor) {
+    addAnchor(detail._anchor);
+    detail.close();
+    S.tab = 'foryou';
+    refresh();
+    window.scrollTo({ top: document.querySelector('.tabs').offsetTop - 12, behavior: 'smooth' });
+  }
+});
+
+/* ---------- anchors ---------- */
+function addAnchor(a){
+  if (S.anchors.some(x => x.key === a.key)) return;
+  S.anchors = [...S.anchors, a].slice(-3);
+  store.set('vanavond.anchors', S.anchors);
+}
+
+const q = $('#q'), sugg = $('#sugg');
+let sTimer, sResults = [];
+q.addEventListener('input', () => {
+  clearTimeout(sTimer);
+  const v = q.value.trim();
+  if (v.length < 2) { sugg.hidden = true; sugg.innerHTML = ''; return; }
+  sTimer = setTimeout(() => doSearch(v), 280);
+});
+q.addEventListener('keydown', e => { if (e.key === 'Escape') { sugg.hidden = true; } });
+document.addEventListener('click', e => { if (!e.target.closest('.search')) sugg.hidden = true; });
+
+async function doSearch(v){
+  try {
+    const r = await tmdb('/search/multi', { query: v, include_adult: 'false' });
+    if (q.value.trim() !== v) return;
+    sResults = (r.results || []).filter(i => i.media_type === 'tv' || i.media_type === 'movie').slice(0, 6);
+    if (!sResults.length) { sugg.innerHTML = `<li class="msg">Geen serie of film gevonden met deze naam.</li>`; sugg.hidden = false; return; }
+    sugg.innerHTML = sResults.map((i, n) => {
+      const y = (i.first_air_date || i.release_date || '').slice(0, 4);
+      return `<li><button type="button" data-pick="${n}">${i.poster_path ? `<img src="${IMG}w92${i.poster_path}" alt="">` : '<span class="noimg"></span>'}<span><span class="st">${esc(i.name || i.title)}</span><br><span class="sm">${i.media_type === 'tv' ? 'serie' : 'film'}${y ? ', ' + y : ''}</span></span></button></li>`;
+    }).join('');
+    sugg.hidden = false;
+  } catch (e) {
+    sugg.innerHTML = `<li class="msg">Zoeken lukt nu niet. Probeer het zo opnieuw.</li>`;
+    sugg.hidden = false;
+  }
+}
+
+sugg.addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]');
+  if (!b) return;
+  const i = sResults[+b.dataset.pick];
+  addAnchor({ key: i.media_type + '-' + i.id, id: i.id, type: i.media_type, title: i.name || i.title, poster: i.poster_path, genres: i.genre_ids || [] });
+  q.value = ''; sugg.hidden = true; sugg.innerHTML = '';
+  refresh();
+});
+
+$('#anchors').addEventListener('click', e => {
+  const b = e.target.closest('[data-remove]');
+  if (!b) return;
+  S.anchors = S.anchors.filter(a => a.key !== b.dataset.remove);
+  store.set('vanavond.anchors', S.anchors);
+  refresh();
+});
+
+/* ---------- platforms ---------- */
+const pdlg = $('#platforms');
+let pTemp = new Set();
+function renderPlatformList(){
+  $('#plist').innerHTML = S.allProviders.map(p =>
+    `<button type="button" class="ptile" data-pid="${p.id}" aria-pressed="${pTemp.has(p.id)}"><img src="${IMG}w92${p.logo}" alt="">${esc(p.name)}</button>`
+  ).join('');
+  $('#pCount').textContent = pTemp.size ? `${pTemp.size} gekozen` : 'Kies er minstens één';
+  $('#pSave').disabled = !pTemp.size;
+}
+async function openPlatforms(){
+  pTemp = new Set(S.providers.map(p => p.id));
+  if (!pdlg.open) pdlg.showModal();
+  if (!S.allProviders.length) {
+    $('#plist').innerHTML = `<p class="hint">platforms laden…</p>`;
+    $('#pSave').disabled = true;
+    try { await loadAllProviders(); }
+    catch (e) { $('#plist').innerHTML = `<p class="hint">Platforms laden lukt nu niet. Sluit dit venster en probeer het opnieuw.</p>`; return; }
+  }
+  renderPlatformList();
+}
+$('#plist').addEventListener('click', e => {
+  const b = e.target.closest('[data-pid]');
+  if (!b) return;
+  const id = +b.dataset.pid;
+  pTemp.has(id) ? pTemp.delete(id) : pTemp.add(id);
+  renderPlatformList();
+});
+$('#pSave').addEventListener('click', () => {
+  S.providers = S.allProviders.filter(p => pTemp.has(p.id)).map(({ id, name, logo }) => ({ id, name, logo }));
+  store.set('vanavond.providers', S.providers);
+  pdlg.close();
+  refresh();
+});
+pdlg.addEventListener('click', e => { if (e.target === pdlg && S.providers.length) pdlg.close(); });
+$('#platformBtn').addEventListener('click', openPlatforms);
+
+/* ---------- controls ---------- */
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { S.tab = t.dataset.tab; refresh(); }));
+$('#typeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.type = b.dataset.v; refresh(); } });
+$('#periodSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.period = b.dataset.v; refresh(); } });
+$('#sortSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.sort = b.dataset.v; refresh(); } });
+$('#moods').addEventListener('click', e => {
+  const b = e.target.closest('[data-mood]');
+  if (!b) return;
+  S.mood = S.mood === b.dataset.mood ? null : b.dataset.mood;
+  refresh();
+});
+$('#results').addEventListener('click', e => {
+  const card = e.target.closest('.card');
+  if (card) { const x = S.items.get(card.dataset.key); if (x) openDetail(x); return; }
+  const act = e.target.closest('[data-act]');
+  if (!act) return;
+  const a = act.dataset.act;
+  if (a === 'retry') refresh();
+  if (a === 'platforms') openPlatforms();
+  if (a === 'focus') q.focus();
+  if (a === 'reset') { S.mood = null; S.period = 'recent'; refresh(); }
+});
+
+/* ---------- start ---------- */
+refresh();
+if (!S.providers.length) openPlatforms();
+</script>
+</body>
+</html>

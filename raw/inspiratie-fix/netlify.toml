@@ -1,0 +1,10 @@
+# thijsmensink.nl is een statische site: deze map wordt in zijn geheel gepubliceerd (alles behalve raw/ hoort erin).
+# [images]: Netlify mag de inspiratiebeelden van deze sites verkleinen. Zie shotUrl en SHOT_CDN in raw/source/page4.html.
+[images]
+  remote_images = [
+    "https://assets\\.awwwards\\.com/.*",
+    "https://cdn\\.recent\\.design/.*",
+    "https://www\\.marketingfacts\\.nl/.*",
+    "https://www\\.frankwatching\\.com/.*",
+    "https://mobbin\\.com/.*"
+  ]

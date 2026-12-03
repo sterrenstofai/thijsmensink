@@ -1,0 +1,64 @@
+# thijsmensink.nl
+
+Persoonlijke site van Thijs Mensink. Dit bestand is de overdracht van de Cowork-chat naar Claude Code. Stand: 3 december 2026.
+
+## Regels van Thijs (niet onderhandelbaar)
+
+- Niets gaat live zonder dat Thijs "zet live" zegt. Eerst laten zien, dan publiceren.
+- Bij ontwerpwerk eerst een visueel concept (mockup of keyframes), pas daarna bouwen.
+- Niets verzinnen: geen anekdotes, citaten, klanten of cijfers. Ontbreekt iets, vraag het.
+- Geen werk van anderen als zijn essay. Essays en concepten nooit publiceren zonder zijn akkoord.
+- Geen cursief. Kort, direct Nederlands. Eerlijke tegenspraak, geen guru-toon.
+- Geen tokens of wachtwoorden in de chat.
+- Thijs is visueel ingesteld: zo min mogelijk tekst, liever beeld en beweging.
+
+## Wat er live staat
+
+- Claim: "Saving the world from boring brands" (rode streep door "boring"). Motto: "Kan niet, bestaat niet!"
+- Schakelaar op de homepage: **simpel** (standaard) en **alles**.
+  - simpel: één scherm met een gebogen WebGL-carrousel van werk. Desktop horizontaal, mobiel (onder 700 px) verticaal. Zonder WebGL of bij "minder beweging": een muur met tegels.
+  - alles: de volledige site (projecten, lab, essays, over, spreker, boek, inspiratie, contact).
+- Werk in de carrousel: Sterrenstof, My Memory Lane, Merkkit, Fosje, AI Merk Spiegel, Boek van jou (binnenkort), vijf lab-tools, Kemari, Sticky Bandits.
+- Stijl "zacht": warm grijs-zwart op bijna wit, rood alleen als "de pen". Regels en kleuren staan in `docs/huisstijl-zacht.md`.
+
+## Hoe de site nu in elkaar zit
+
+- Eén bronbestand: `raw/source/page4.html` (ongeveer 230 kB, alle HTML, CSS en JS). Verwachte sha256 van de live-versie begint met `7040f81f`.
+- `raw/source/build.py page4.html` bouwt `index.html` en kopieert `img/`, `video/`, `fonts/`.
+- `raw/source/prerender.py` maakt met Playwright per route een eigen `index.html`, plus `sitemap.xml`, `robots.txt` en `_redirects`.
+- `inspiratie.json` in de hoofdmap wordt elke maandag 07:47 aangevuld door een geplande taak, die daarna de hele map deployt.
+- Hosting: Netlify-project `thijsmensink`, site-id `06b24be5-425e-4a5f-aad5-e552e9d1df31`. Een deploy vervangt de hele site.
+- Bron van waarheid tot nu toe: de map `~/Pictures/thijsmensink-site` op de Mac van Thijs. De patches waarmee de bron is opgebouwd staan in `raw/source/patch_*.py` (ter referentie).
+
+## Wat er in deze map zit (export van 3 december 2026)
+
+Dit is een kopie van de Mac-map `~/Pictures/thijsmensink-site`, gelijk aan wat live staat, met vier toevoegingen: dit bestand, `docs/`, `raw/inspiratie-fix/` en `.gitignore`.
+
+- Hoofdmap plus `boek/`, `contact/`, `essays/`, `inspiratie/`, `lab/`, `over/`, `projecten/`, `spreker/`, `img/`, `fonts/`, `video/`: de site zoals hij live staat (gebouwd en geprerenderd).
+- `raw/source/`: de bron (`page4.html`) en de bouwscripts.
+- `raw/inspiratie-fix/`: de oplossing voor open punt 1. `patch_inspiratie.py` past de bron aan, `page4-met-fix.html` is de bron met de aanpassing erin, `netlify.toml` hoort bij een deploy in de hoofdmap van de site. Nog niet toegepast en niet live.
+- `docs/`: de opdracht voor de nieuwe vorm (`opdracht-nieuw-design.md`), de huisstijl en de drie conceptdocumenten over de schakelaar, de carrousel en de inspiratie-oplossing.
+
+**Drie films ontbreken.** Ze waren te groot voor de export en staan wel op de Mac en live: `video/sticky-bandits.mp4` (18 MB), `video/kemari.mp4` (11,2 MB) en `video/my-memory-lane.mp4` (8,8 MB). Een deploy vervangt de hele site. Deploy dus niet vanuit deze map voordat die drie bestanden erbij staan, anders verdwijnen ze van de site.
+
+**Niet alles in deze map hoort op de site.** Tot nu toe publiceerde de maandagtaak de Mac-map zonder `raw/`. Houd bij een koppeling met Netlify ook `CLAUDE.md`, `docs/`, `raw/` en `Claude outputs/` buiten de publicatie. In `raw/` staan concepten die Thijs niet heeft vrijgegeven; maak de repository dus niet openbaar zonder het hem te vragen.
+
+## Aanbevolen eerste stap in Claude Code
+
+1. Zet de Mac-map in een Git-repository (alles, ook `raw/`), en koppel Netlify aan die repository.
+2. Laat branches een voorbeeld-URL krijgen (Netlify deploy previews). Dan hoeft "laten zien" niet meer via een los voorbeeld en kan "zet live" een merge zijn.
+3. Laat de maandagtaak `inspiratie.json` in de repository bijwerken in plaats van in de Mac-map. Daarmee verdwijnt het risico dat de taak een oude versie terugzet.
+4. Splits `page4.html` pas op als de nieuwe vorm vaststaat; een herontwerp is het goede moment.
+
+## Open punten
+
+1. **Inspiratiepagina loopt vast op iPhone** (gemeld 3 dec). Oplossing is gebouwd en getest in een testbrowser, nog niet live: `patch_inspiratie.py` en `netlify.toml`. Zie `raw/inspiratie-fix/` en `docs/site-2026-12-03-inspiratie-fix.md`. De live `inspiratie.json` heeft 105 items; bouw dus vanaf de Mac-map of de repository.
+2. **Nieuwe vorm.** Thijs vindt de inhoud goed en de vorm saai. Referentie: https://quynh.moe. Nog te doen: de referentie echt bekijken (in de Cowork-chat was alleen de tekst te lezen, niet het beeld), dan een visueel concept, dan bouwen.
+3. **Voorstel "saai tot je kijkt"** (levende kaarten in de carrousel, 17 nov) is nooit live gezet. Waarschijnlijk vervallen door punt 2; vraag het na. Zie `docs/site-2026-11-17-carrousel.md`.
+4. **Beelden.** Boek van jou heeft geen beeld. De staande beelden van Sterrenstof en Fosje voor mobiel zijn schermopnames van 390 px breed.
+5. **vanavond.** De eigen API (`/api/providers`, `/api/nieuw`) geeft lege lijsten; de tool draait op de TMDB-terugval. Oorzaak niet onderzocht.
+6. **Oude stijl.** Salderings-calculator en bijtelling.app staan nog in de rode stijl; hun bron staat niet in het project.
+
+## Verwante documenten
+
+In `docs/`: `opdracht-nieuw-design.md`, `huisstijl-zacht.md`, `site-2026-11-16-simpel-schakelaar.md`, `site-2026-11-17-carrousel.md`, `site-2026-12-03-inspiratie-fix.md`. In het Claude-project "[privé] Thijs Mensink" staan daarnaast `claude/netlify-deploy.md`, `claude/positionering.md` en `claude/essays-werkwijze.md`; vraag Thijs erom als je ze nodig hebt.

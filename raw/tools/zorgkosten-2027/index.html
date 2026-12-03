@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zorgkosten 2027 · Loont een hoger eigen risico?</title>
+<meta name="description" content="Wat kost je zorg in 2027, en loont een hoger eigen risico? Drie velden, één getal. Gratis, zonder account, niets wordt opgeslagen.">
+<meta property="og:title" content="Zorgkosten 2027">
+<meta property="og:description" content="Wat kost je zorg in 2027, en loont een hoger eigen risico? Drie velden, één getal.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta name="theme-color" content="#fafafa">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 79 94'%3E%3Cpath fill='%23cc2219' d='M79 29.5V0H0v29.5S-1.2 80.2 39.3 94h.4C80.2 80.2 79 29.5 79 29.5z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#ffffff; --txt:#c0211a; --fill:#cc2219; --on-fill:#ffffff;
+  --soft:color-mix(in srgb,var(--txt) 78%,var(--paper));
+  --line:rgba(192,33,26,.22); --wash:rgba(192,33,26,.05);
+  --f-body:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Roboto Mono",ui-monospace,Menlo,monospace;
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--paper:#0b0605;--txt:#ff7a6b;--fill:#c4241b;--line:rgba(255,122,107,.24);--wash:rgba(255,122,107,.06);color-scheme:dark}
+}
+:root[data-theme="dark"]{--paper:#0b0605;--txt:#ff7a6b;--fill:#c4241b;--line:rgba(255,122,107,.24);--wash:rgba(255,122,107,.06);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--txt);font:500 clamp(16px,.5vw + 13px,18px)/1.5 var(--f-body);overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--txt);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.mono{font-family:var(--f-mono)}
+.lbl{display:flex;align-items:center;gap:12px;font:400 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:0 0 14px}
+.lbl::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* kop */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);font:400 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+.top a{text-decoration:none}
+.top a:hover{text-decoration:underline;text-underline-offset:3px}
+.top .sh{display:inline-flex;align-items:center;gap:8px}
+.top svg{width:14px;height:17px;color:var(--fill)}
+h1{margin:clamp(36px,7vw,72px) 0 0;font-weight:500;font-size:clamp(2.6rem,9vw,5rem);line-height:.95;letter-spacing:-.04em}
+.q{margin:14px 0 0;font-size:clamp(1.15rem,2.6vw,1.5rem);line-height:1.35;color:var(--soft);max-width:30ch}
+
+/* melding 12 november */
+.note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin:clamp(28px,5vw,44px) 0 0;padding:14px 16px;border:1px solid var(--txt);border-radius:6px}
+.note p{margin:0;font-size:.95rem;line-height:1.45;flex:1 1 280px}
+.note b{font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border:1px solid var(--fill);border-radius:999px;background:var(--fill);color:var(--on-fill);font:400 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:none;color:var(--txt);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--txt)}
+
+/* formulier */
+.card{margin:20px 0 0;border:1px solid var(--line);border-radius:6px;padding:clamp(18px,4vw,32px)}
+.f{display:grid;gap:28px}
+.fl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:400 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px}
+.fl output{font:500 1.1rem var(--f-body);letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+.n{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:4px;background:var(--paper)}
+.n:focus-within{border-color:var(--txt)}
+.n span{padding:0 0 0 12px;font-weight:500}
+.n input{width:7.5ch;padding:10px 12px 10px 4px;border:0;background:none;color:inherit;font:500 1.15rem var(--f-body);font-variant-numeric:tabular-nums;outline:none}
+.n i{font-style:normal;padding:0 12px 0 0;font:400 .72rem var(--f-mono);color:var(--soft)}
+.hint{margin:8px 0 0;font:400 .74rem/1.5 var(--f-mono);color:var(--soft)}
+.hint a{color:var(--txt)}
+input[type=range]{width:100%;margin:6px 0 0;accent-color:var(--fill)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:400 .74rem var(--f-mono);letter-spacing:.02em;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer;font-variant-numeric:tabular-nums}
+.seg button:hover{border-color:var(--txt)}
+.seg button[aria-pressed=true]{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
+.sub2{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px 0 0}
+.sub2 label{font:400 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+details{margin:14px 0 0}
+summary{cursor:pointer;font:400 .72rem var(--f-mono);color:var(--soft);list-style:none;display:inline-flex;gap:6px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";width:1ch}
+details[open] summary::before{content:"–"}
+details .n{margin-top:10px}
+
+/* uitkomst */
+.out{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(24px,4vw,36px);border-top:1px solid var(--line)}
+.out>div{padding:16px 0 0}
+.out>div+div{padding-left:clamp(14px,3vw,24px);border-left:1px solid var(--line)}
+.out span{font:400 .7rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.out b{display:block;margin-top:6px;font-weight:500;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.out small{display:block;margin-top:6px;font:400 .7rem/1.4 var(--f-mono);color:var(--soft)}
+.diff{grid-column:1/-1;margin-top:20px;padding:18px clamp(16px,3vw,24px)!important;border-left:0!important;background:var(--fill);color:var(--on-fill);border-radius:4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
+.diff span{color:var(--on-fill);opacity:.9}
+.diff b{margin:0;font-size:clamp(2rem,7vw,3rem)}
+.diff.even{background:none;color:var(--txt);border:1px solid var(--line)}
+.diff.even span{color:var(--soft)}
+
+.big{margin:clamp(28px,5vw,44px) 0 0;font-size:clamp(1.35rem,3.4vw,1.9rem);line-height:1.25;letter-spacing:-.015em;text-wrap:pretty}
+.big b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.small{margin:12px 0 0;font-size:1rem;line-height:1.5;color:var(--soft);max-width:56ch}
+
+/* grafiek */
+.chart{margin:clamp(24px,4vw,36px) 0 0}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.chart .l0{stroke:var(--txt);stroke-width:2;fill:none;stroke-dasharray:5 5}
+.chart .l1{stroke:var(--fill);stroke-width:3;fill:none}
+.chart .me{stroke:var(--txt);stroke-width:1;stroke-dasharray:2 4}
+.chart text{fill:var(--soft);font:400 15px var(--f-mono)}
+.chart .be{fill:var(--paper);stroke:var(--fill);stroke-width:2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;font:400 .7rem var(--f-mono);color:var(--soft)}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--fill);vertical-align:middle;margin-right:6px}
+.legend i.d{border-top:2px dashed var(--txt)}
+
+/* uitleg */
+section.ex{margin:clamp(56px,10vw,96px) 0 0}
+.ex p{margin:0 0 1em;font-weight:400;font-size:1.02rem;line-height:1.62;max-width:60ch}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0 0 1em}
+.cols ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.cols li{padding:9px 0;border-bottom:1px solid var(--line);font-weight:400;font-size:.95rem}
+.cols h3{margin:0 0 8px;font:400 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+.formula{padding:14px 16px;background:var(--wash);border-radius:4px;font:400 .82rem/1.7 var(--f-mono);overflow-x:auto}
+.src{margin:0;padding:0;list-style:none;font:400 .78rem/1.6 var(--f-mono)}
+.src li{padding:6px 0;border-bottom:1px solid var(--line)}
+.src a{text-decoration-thickness:1px;text-underline-offset:3px}
+footer{margin:clamp(56px,10vw,96px) 0 0;padding:22px 0 calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;font:400 .72rem/1.6 var(--f-mono);color:var(--soft)}
+footer p{margin:0;max-width:52ch}
+footer a{color:var(--txt)}
+.theme{background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--txt);font:inherit;cursor:pointer}
+@media (max-width:560px){
+  .out{grid-template-columns:1fr}
+  .out>div+div{padding-left:0;border-left:0;border-top:1px solid var(--line);margin-top:16px}
+  .cols{grid-template-columns:1fr}
+  .note .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== zacht (10 nov 2026): dezelfde kleuren als thijsmensink.nl. Warm grijs-zwart op bijna-wit; rood is alleen de uitkomst en een enkel accent. ===== */
+:root{--paper:#fafafa;--txt:#2b2725;--head:#191615;--soft:#6f6a66;--line:#e7e6e3;--grid:transparent;--edge:#d4d1cd;--panel:#f1f0ee;--card:#ffffff;
+  --fill:#d63a2f;--on-fill:#ffffff;--deep:#191615;--on-deep:#f6f4f1;--blush:#e9e7e4;--on-blush:#2b2725;--sky:#dbe7f1;--on-sky:#191615;--good:#1a7a49;--wash:#f1f0ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121110;--txt:#e9e6e2;--head:#f6f4f1;--soft:#a39e99;--line:#2a2826;--edge:#3a3734;--panel:#1b1a19;--card:#1b1a19;--fill:#e8493d;--deep:#242220;--on-deep:#f6f4f1;--blush:#262422;--on-blush:#e9e6e2;--sky:#1c2a35;--on-sky:#cfe3f2;--good:#5fd09a;--wash:#1b1a19;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#121110;--txt:#e9e6e2;--head:#f6f4f1;--soft:#a39e99;--line:#2a2826;--edge:#3a3734;--panel:#1b1a19;--card:#1b1a19;--fill:#e8493d;--deep:#242220;--on-deep:#f6f4f1;--blush:#262422;--on-blush:#e9e6e2;--sky:#1c2a35;--on-sky:#cfe3f2;--good:#5fd09a;--wash:#1b1a19;color-scheme:dark}
+html,body{background:var(--paper)}
+body{font-weight:400}
+h1{color:var(--head)}
+.top{border-bottom:1px solid var(--line)}
+.note{border:1px solid var(--line);background:var(--card);border-radius:12px}
+.card{background:var(--card);border-radius:14px}
+.btn{background:var(--head);border-color:var(--head);color:var(--paper);border-radius:8px;font:500 .9rem var(--f-body);text-transform:none;letter-spacing:0}
+.btn:hover{background:var(--fill);border-color:var(--fill);color:#fff;filter:none}
+.btn.ghost{background:none;color:var(--txt);border-color:var(--edge)}
+.n{border-color:var(--edge);border-radius:8px}
+.n:focus-within{border-color:var(--head)}
+.seg button{border-color:var(--edge)}
+.seg button:hover{border-color:var(--head)}
+.seg button[aria-pressed=true]{background:var(--head);color:var(--paper);border-color:var(--head)}
+input[type=range]{accent-color:var(--head)}
+.chart .l0,.chart .me{stroke:var(--soft)}
+.legend i.d{border-top-color:var(--soft)}
+.formula{border-radius:10px}
+.theme{border-color:var(--edge)}
+.hint a,footer a{text-decoration-color:var(--fill)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="sh" href="https://thijsmensink.nl/lab"><svg viewBox="0 0 79 94" aria-hidden="true"><path fill="currentColor" d="M79 29.5V0H0v29.5S-1.2 80.2 39.3 94h.4C80.2 80.2 79 29.5 79 29.5z"/></svg>lab · thijs mensink</a>
+    <span>stand 25 okt 2026</span>
+  </header>
+
+  <main>
+    <h1>Zorgkosten 2027</h1>
+    <p class="q">Wat kost mijn zorg me in 2027, en loont een hoger eigen risico?</p>
+
+    <div class="note" id="note">
+      <p id="note-t"><b>Uiterlijk 12 november</b> noemen alle verzekeraars hun premie voor 2027. Tot die tijd staat hieronder het gemiddelde waar het kabinet mee rekent. Vul daarna je eigen premie en korting in.</p>
+      <button class="btn" type="button" id="ics">zet 12 november in mijn agenda</button>
+    </div>
+
+    <form class="card" id="form" autocomplete="off" onsubmit="return false">
+      <div class="f">
+        <div>
+          <label class="fl" for="premie">1 · je premie per maand</label>
+          <div class="n"><span>€</span><input id="premie" inputmode="decimal" value="169" aria-describedby="premie-h"><i>/ maand</i></div>
+          <p class="hint" id="premie-h">Bij het verplichte eigen risico van €<span class="er0t">400</span>. Basisverzekering, eventueel plus je aanvullende. Nu ingevuld: het gemiddelde waar het kabinet voor 2027 mee rekent.</p>
+        </div>
+
+        <div>
+          <label class="fl" for="zorg">2 · zorg die je verwacht in 2027 <output id="zorg-o" for="zorg"></output></label>
+          <input id="zorg" type="range" min="0" max="1500" step="25" value="200" aria-describedby="zorg-h">
+          <div class="seg" role="group" aria-label="Snel kiezen" style="margin-top:12px">
+            <button type="button" data-z="0">€0</button><button type="button" data-z="200">€200</button><button type="button" data-z="400">€400</button><button type="button" data-z="1000">€1.000</button>
+          </div>
+          <p class="hint" id="zorg-h">Alleen zorg die onder het eigen risico valt, zoals ziekenhuis, specialist en medicijnen. De huisarts telt niet mee. Bij de meeste verzekeraars zie je in de app hoeveel eigen risico je dit jaar al betaalde.</p>
+        </div>
+
+        <div>
+          <div class="fl" id="er-l">3 · hoger eigen risico dat je overweegt</div>
+          <div class="seg" id="er" role="group" aria-labelledby="er-l"></div>
+          <div class="sub2">
+            <label for="korting">korting die je verzekeraar daarvoor geeft</label>
+            <div class="n"><span>€</span><input id="korting" inputmode="decimal" placeholder="0" aria-describedby="korting-h"><i>/ maand</i></div>
+          </div>
+          <p class="hint" id="korting-h">Staat op de site of de polis van je verzekeraar, en verschilt per verzekeraar. <b>Per verzekeraar bekend vanaf 12 november.</b></p>
+          <details>
+            <summary>mijn verzekeraar heeft een ander verplicht eigen risico</summary>
+            <div class="n"><span>€</span><input id="er0" inputmode="numeric" value="400" aria-label="Verplicht eigen risico van je verzekeraar"><i>verplicht</i></div>
+            <p class="hint">Wettelijk is het in 2027 €400. Een verzekeraar mag het voor zijn eigen klanten lager maken.</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="out" aria-live="polite">
+        <div><span>bij €<span class="er0t">400</span> eigen risico</span><b id="t0">–</b><small id="t0s"></small></div>
+        <div><span>bij €<span id="er1t">900</span> eigen risico</span><b id="t1">–</b><small id="t1s"></small></div>
+        <div class="diff" id="diff"><span id="diff-l"></span><b id="diff-v"></b></div>
+      </div>
+    </form>
+
+    <p class="big" id="big"></p>
+    <p class="small" id="small"></p>
+
+    <div class="chart" aria-hidden="true">
+      <svg id="chart" viewBox="0 0 640 300" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="legend"><span><i class="d"></i>€<span class="er0t">400</span> eigen risico</span><span><i></i>€<span class="er1t2">900</span> eigen risico</span><span>· jaarkosten bij oplopende zorg</span></div>
+    </div>
+
+    <section class="ex">
+      <div class="lbl">zo reken ik</div>
+      <p>Wat je in 2027 kwijt bent, is twaalf keer je premie plus het deel van je zorg dat onder het eigen risico valt, tot het maximum. Kies je een hoger eigen risico, dan krijg je korting op je premie. Dat levert je de korting op als je weinig zorg gebruikt, en kost je het verschil als je veel zorg gebruikt.</p>
+      <div class="formula">jaarkosten = 12 × (premie − korting) + kleinste van (zorg, eigen risico)<br>ophogen loont zolang je zorg onder: verplicht eigen risico + 12 × korting</div>
+      <p style="margin-top:1em">De zorgtoeslag hangt niet af van je eigen risico, dus die zit niet in de som.</p>
+      <div class="cols">
+        <div><h3>telt mee</h3><ul><li>Ziekenhuis en medisch specialist</li><li>Spoedeisende hulp</li><li>Medicijnen van de apotheek</li><li>Bloedonderzoek in het lab</li><li>Ggz en andere zorg uit het basispakket</li></ul></div>
+        <div><h3>telt niet mee</h3><ul><li>Huisarts en huisartsenpost</li><li>Verloskunde en kraamzorg</li><li>Wijkverpleging</li><li>Zorg voor kinderen onder 18</li><li>Wat je aanvullende verzekering vergoedt</li></ul></div>
+      </div>
+
+      <div class="lbl" style="margin-top:clamp(40px,7vw,64px)">wat vaststaat</div>
+      <p>Het verplichte eigen risico gaat in 2027 van €385 naar €400. Dat ligt vast. De premie van €169 per maand is het gemiddelde waar het kabinet mee rekent, €12,50 meer dan in 2026. De echte premies volgen uiterlijk 12 november. Overstappen kan tot en met 31 december.</p>
+      <p>Dit is geen financieel of medisch advies. Het is een rekensom met jouw getallen. Zoek je een polis? Gebruik een vergelijker. Deze tool helpt je kiezen hoeveel eigen risico je neemt.</p>
+
+      <div class="lbl" style="margin-top:clamp(40px,7vw,64px)">bronnen</div>
+      <ul class="src">
+        <li><a href="https://www.rijksoverheid.nl/themas/overheid-en-democratie/prinsjesdag/zorg" target="_blank" rel="noopener">Rijksoverheid, Prinsjesdag 2026: zorg</a> · eigen risico €400, premie gemiddeld €169</li>
+        <li><a href="https://www.rijksoverheid.nl/vraag-en-antwoord/zorgverzekering/eigen-risico-zorgverzekering" target="_blank" rel="noopener">Rijksoverheid, Wanneer betaal ik een eigen risico?</a> · wat er niet onder valt, stappen van €100</li>
+        <li><a href="https://www.zorgwijzer.nl/zorgverzekering-2027/eigen-risico-definitief-naar-e-400-dit-ligt-nu-vast-voor-2027-en-dit-nog-niet" target="_blank" rel="noopener">Zorgwijzer, Eigen risico definitief naar €400</a> · data 12 en 19 november</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Een gratis tool van <a href="https://thijsmensink.nl">Thijs Mensink</a>. Ik verdien niets aan wat je kiest: geen advertenties, geen affiliate-links, geen vergoeding van verzekeraars. Alles rekent in je browser. Niets wordt opgeslagen of verstuurd.</p>
+    <button class="theme" type="button" id="theme">donker</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var st = { premie:169, zorg:200, er0:400, extra:500, korting:0 };
+  var eur = function(n){ var r = Math.round(n); return (r < 0 ? "−" : "") + "€" + Math.abs(r).toLocaleString("nl-NL"); };
+  var num = function(v){ var x = parseFloat(String(v).replace(/\s|€/g,"").replace(",", ".")); return isFinite(x) && x >= 0 ? x : 0; };
+
+  /* kern van de som, los te testen */
+  var calc = window.zorgCalc = function(p){
+    var er1 = p.er0 + p.extra, jk = 12 * p.korting;
+    var t0 = 12 * p.premie + Math.min(p.zorg, p.er0);
+    var t1 = 12 * (p.premie - p.korting) + Math.min(p.zorg, er1);
+    var omslag = jk < p.extra ? p.er0 + jk : Infinity;
+    return { er1:er1, t0:t0, t1:t1, verschil:t1 - t0, omslag:omslag, maxWinst:jk, maxVerlies:Math.max(0, p.extra - jk) };
+  };
+
+  /* knoppen voor het hogere eigen risico */
+  var erBox = $("er");
+  function drawEr(){
+    erBox.innerHTML = [100,200,300,400,500].map(function(x){
+      return '<button type="button" data-x="' + x + '" aria-pressed="' + (x === st.extra) + '">€' + (st.er0 + x).toLocaleString("nl-NL") + '</button>';
+    }).join("");
+  }
+  erBox.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    st.extra = +b.dataset.x; drawEr(); update();
+  });
+
+  /* grafiek: jaarkosten bij oplopende zorg */
+  function chart(r){
+    var svg = $("chart"), W = 640, H = 300, L = 76, R = 16, T = 20, B = 40;
+    var xmax = Math.max(1200, Math.ceil((r.er1 + 300) / 100) * 100);
+    var pts = [0, st.er0, r.er1, xmax];
+    var f0 = function(z){ return 12 * st.premie + Math.min(z, st.er0); };
+    var f1 = function(z){ return 12 * (st.premie - st.korting) + Math.min(z, r.er1); };
+    var ys = pts.map(f0).concat(pts.map(f1));
+    var ymin = Math.floor(Math.min.apply(null, ys) / 100) * 100, ymax = Math.ceil(Math.max.apply(null, ys) / 100) * 100;
+    if (ymax - ymin < 400) ymax = ymin + 400;
+    var X = function(z){ return L + (z / xmax) * (W - L - R); };
+    var Y = function(v){ return T + (1 - (v - ymin) / (ymax - ymin)) * (H - T - B); };
+    var path = function(f){ return pts.map(function(z,i){ return (i ? "L" : "M") + X(z).toFixed(1) + " " + Y(f(z)).toFixed(1); }).join(" "); };
+    var g = '';
+    var step = (ymax - ymin) / 4;
+    for (var i = 0; i <= 4; i++){ var v = ymin + step * i; g += '<line class="ax" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" opacity="' + (i ? .5 : 1) + '"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + eur(v) + '</text>'; }
+    var xs = [0, Math.round(xmax / 3 / 100) * 100, Math.round(xmax * 2 / 3 / 100) * 100, xmax];
+    xs.forEach(function(z){ g += '<text x="' + X(z) + '" y="' + (H - 12) + '" text-anchor="' + (z === 0 ? 'start' : z === xmax ? 'end' : 'middle') + '">' + eur(z) + '</text>'; });
+    var zc = Math.min(st.zorg, xmax);
+    g += '<line class="me" x1="' + X(zc) + '" x2="' + X(zc) + '" y1="' + T + '" y2="' + (H - B) + '"/><text x="' + (X(zc) + (zc > xmax * .8 ? -6 : 6)) + '" y="' + (T + 14) + '" text-anchor="' + (zc > xmax * .8 ? "end" : "start") + '">jouw zorg</text>';
+    g += '<path class="l0" d="' + path(f0) + '"/><path class="l1" d="' + path(f1) + '"/>';
+    if (isFinite(r.omslag) && st.korting > 0) g += '<circle class="be" cx="' + X(r.omslag) + '" cy="' + Y(f0(r.omslag)) + '" r="6"/>';
+    svg.innerHTML = g;
+  }
+
+  function update(){
+    var r = calc(st);
+    document.querySelectorAll(".er0t").forEach(function(e){ e.textContent = st.er0.toLocaleString("nl-NL"); });
+    $("er1t").textContent = r.er1.toLocaleString("nl-NL");
+    document.querySelector(".er1t2").textContent = r.er1.toLocaleString("nl-NL");
+    $("zorg-o").textContent = st.zorg >= 1500 ? "€1.500 of meer" : eur(st.zorg);
+    document.querySelectorAll("[data-z]").forEach(function(b){ b.setAttribute("aria-pressed", +b.dataset.z === st.zorg); });
+
+    $("t0").textContent = eur(r.t0);
+    $("t0s").textContent = eur(12 * st.premie) + " premie + " + eur(Math.min(st.zorg, st.er0)) + " eigen risico";
+    $("t1").textContent = eur(r.t1);
+    $("t1s").textContent = eur(12 * (st.premie - st.korting)) + " premie + " + eur(Math.min(st.zorg, r.er1)) + " eigen risico";
+
+    var d = $("diff"), big = $("big"), small = $("small");
+    var erTxt = "€" + r.er1.toLocaleString("nl-NL");
+    if (!st.korting){
+      d.className = "diff even";
+      $("diff-l").textContent = "vul de korting in bij veld 3";
+      $("diff-v").textContent = "–";
+      big.innerHTML = "Zonder korting loont een hoger eigen risico nooit. Vul in hoeveel korting je verzekeraar geeft voor " + erTxt + ".";
+      small.textContent = "Het verschil zit alleen in die korting. Je ziet dan meteen tot welk bedrag aan zorg ophogen je geld oplevert.";
+    } else {
+      var v = Math.round(r.verschil);
+      d.className = v === 0 ? "diff even" : "diff";
+      $("diff-l").textContent = v < 0 ? "ophogen scheelt je in 2027" : v > 0 ? "ophogen kost je in 2027" : "ophogen maakt voor jou niets uit";
+      $("diff-v").textContent = v === 0 ? "€0" : eur(Math.abs(v));
+      if (isFinite(r.omslag)){
+        big.innerHTML = "Ophogen naar " + erTxt + " loont zolang je in 2027 minder dan <b>" + eur(r.omslag) + "</b> aan zorg gebruikt.";
+        small.textContent = "Gebruik je geen zorg, dan houd je " + eur(r.maxWinst) + " over. In een jaar met veel zorg betaal je hooguit " + eur(r.maxVerlies) + " meer dan bij €" + st.er0.toLocaleString("nl-NL") + ".";
+      } else {
+        big.innerHTML = "Ophogen naar " + erTxt + " loont <b>altijd</b>: de korting is groter dan het extra eigen risico.";
+        small.textContent = "Dat is ongebruikelijk. Controleer of je de korting per maand hebt ingevuld, niet per jaar.";
+      }
+    }
+    chart(r);
+  }
+
+  $("premie").addEventListener("input", function(e){ st.premie = num(e.target.value); update(); });
+  $("korting").addEventListener("input", function(e){ st.korting = num(e.target.value); update(); });
+  $("er0").addEventListener("input", function(e){ var x = Math.round(num(e.target.value)); st.er0 = x > 0 ? Math.min(x, 1000) : 400; drawEr(); update(); });
+  $("zorg").addEventListener("input", function(e){ st.zorg = +e.target.value; update(); });
+  document.querySelectorAll("[data-z]").forEach(function(b){ b.addEventListener("click", function(){ st.zorg = +b.dataset.z; $("zorg").value = st.zorg; update(); }); });
+
+  /* 12 november: agenda-bestand, gemaakt in de browser */
+  var after = new Date() >= new Date("2026-11-12T00:00:00+01:00");
+  if (after){
+    $("note-t").innerHTML = "<b>De premies voor 2027 zijn bekend.</b> Vul je eigen premie en de korting van je verzekeraar in. Overstappen kan tot en met 31 december.";
+    $("ics").remove();
+    $("korting-h").textContent = "Staat op de site of de polis van je verzekeraar, en verschilt per verzekeraar.";
+  }
+  var icsBtn = $("ics");
+  if (icsBtn) icsBtn.addEventListener("click", function(){
+    var url = location.origin && location.origin.indexOf("http") === 0 ? location.origin + location.pathname : "https://zorgkosten-2027.netlify.app/";
+    var ics = [
+      "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//thijsmensink.nl//Zorgkosten 2027//NL","CALSCALE:GREGORIAN","METHOD:PUBLISH",
+      "BEGIN:VEVENT","UID:zorgkosten-2027-12nov@thijsmensink.nl","DTSTAMP:20261025T090000Z",
+      "DTSTART;VALUE=DATE:20261112","DTEND;VALUE=DATE:20261113",
+      "SUMMARY:Zorgpremies 2027 bekend: reken je zorgkosten na",
+      "DESCRIPTION:Alle verzekeraars hebben hun premie voor 2027 genoemd. Vul je eigen premie en korting in: " + url + "\\nOverstappen kan tot en met 31 december.",
+      "URL:" + url,
+      "BEGIN:VALARM","TRIGGER:PT9H","ACTION:DISPLAY","DESCRIPTION:Zorgpremies 2027 bekend","END:VALARM",
+      "END:VEVENT","END:VCALENDAR"
+    ].join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type:"text/calendar;charset=utf-8" }));
+    a.download = "zorgpremies-2027.ics";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  });
+
+  /* licht / donker */
+  var root = document.documentElement, tb = $("theme");
+  var dark = function(){ return root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+  var sync = function(){ tb.textContent = dark() ? "licht" : "donker"; };
+  tb.addEventListener("click", function(){ root.dataset.theme = dark() ? "light" : "dark"; sync(); });
+  sync();
+
+  drawEr(); update();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wat kost 2027 mij?</title>
+<meta name="description" content="Wat kost 2027 je door besluiten van de overheid? Vul in wat bij je past en zie in één overzicht wat je meer of minder kwijt bent. Gratis, zonder account, niets wordt opgeslagen.">
+<meta property="og:title" content="Wat kost 2027 mij?">
+<meta property="og:description" content="Zorg, energie, belasting, huur, vervoer: in één overzicht wat je in 2027 meer of minder kwijt bent.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta name="theme-color" content="#cc2219">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 79 94'%3E%3Cpath fill='%23cc2219' d='M79 29.5V0H0v29.5S-1.2 80.2 39.3 94h.4C80.2 80.2 79 29.5 79 29.5z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#ffffff; --txt:#c0211a; --fill:#cc2219; --on-fill:#ffffff;
+  --deep:#1a0806; --on-deep:#fff1ec; --blush:#ffd9d3; --on-blush:#a01b14; --sky:#a3cff5; --on-sky:#1a0806;
+  --soft:color-mix(in srgb,var(--txt) 86%,var(--paper));
+  --line:rgba(192,33,26,.32); --edge:rgba(192,33,26,.55); --good:#1a7a49;
+  --f-body:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Roboto Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--paper:#0b0605;--txt:#ff7a6b;--fill:#c4241b;--deep:#2a1210;--on-deep:#fff1ec;--blush:#3a1512;--on-blush:#ffb3a8;--sky:#16303f;--on-sky:#a3cff5;--line:rgba(255,122,107,.3);--edge:rgba(255,122,107,.55);--good:#5fd09a;color-scheme:dark}
+}
+:root[data-theme="dark"]{--paper:#0b0605;--txt:#ff7a6b;--fill:#c4241b;--deep:#2a1210;--on-deep:#fff1ec;--blush:#3a1512;--on-blush:#ffb3a8;--sky:#16303f;--on-sky:#a3cff5;--line:rgba(255,122,107,.3);--edge:rgba(255,122,107,.55);--good:#5fd09a;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--txt);font:500 clamp(16px,.5vw + 13px,18px)/1.5 var(--f-body);overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--txt);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+.lbl{display:flex;align-items:center;gap:12px;font:500 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;margin:0 0 14px}
+.lbl::after{content:"";flex:1;height:1.5px;background:var(--txt)}
+
+/* kop */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;border-bottom:1.5px solid var(--txt);font:500 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+.top a{text-decoration:none}.top a:hover{text-decoration:underline;text-underline-offset:3px}
+.top .sh{display:inline-flex;align-items:center;gap:8px}
+.top svg{width:14px;height:17px;color:var(--fill)}
+.hero{margin:clamp(20px,4vw,36px) 0 0;padding:clamp(24px,5vw,44px);background:var(--fill);color:var(--on-fill);border-radius:8px}
+h1{margin:0;font-weight:600;font-size:clamp(2.6rem,10vw,5.4rem);line-height:.92;letter-spacing:-.045em}
+.q{margin:16px 0 0;font-size:clamp(1.15rem,2.6vw,1.5rem);line-height:1.3;max-width:30ch}
+.intro{margin:clamp(20px,4vw,28px) 0 0;font-weight:400;font-size:1.02rem;line-height:1.55;max-width:60ch}
+.intro b{font-weight:600}
+
+/* stappen */
+.step{margin:clamp(22px,4vw,32px) 0 0;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--blush) 30%,var(--paper))}
+.step-h{display:flex;align-items:center;gap:14px;padding:12px clamp(16px,4vw,24px);background:var(--deep);color:var(--on-deep)}
+.step-h b{font:500 .78rem var(--f-mono);padding:4px 9px;border-radius:999px;background:var(--fill);color:var(--on-fill)}
+.step-h h2{margin:0;font-weight:600;font-size:1.25rem;letter-spacing:-.01em}
+.step-h span{margin-left:auto;font:400 .7rem var(--f-mono);opacity:.8;text-align:right}
+.step-b{padding:clamp(16px,4vw,24px)}
+.row{display:grid;gap:10px;margin:0 0 20px}
+.row:last-child{margin-bottom:0}
+.fl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:500 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+.fl output{font:600 1.1rem var(--f-body);letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:500 .76rem var(--f-mono);padding:9px 14px;border-radius:999px;border:1.5px solid var(--edge);background:var(--paper);color:var(--txt);cursor:pointer;font-variant-numeric:tabular-nums}
+.seg button:hover{border-color:var(--txt)}
+.seg button[aria-pressed=true]{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
+input[type=range]{width:100%;margin:0;accent-color:var(--fill);height:28px}
+.n{display:inline-flex;align-items:center;border:1.5px solid var(--edge);border-radius:6px;background:var(--paper);max-width:100%}
+.n:focus-within{border-color:var(--txt)}
+.n span{padding:0 0 0 12px;font-weight:600}
+.n input{width:8ch;padding:9px 10px 9px 6px;border:0;background:none;color:inherit;font:600 1.05rem var(--f-body);font-variant-numeric:tabular-nums;outline:none}
+.n input::placeholder{color:var(--soft);font-weight:400}
+.n i{font-style:normal;padding:0 12px 0 0;font:400 .7rem var(--f-mono)}
+.pair{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.hint{margin:0;font:400 .74rem/1.5 var(--f-mono);color:var(--soft)}
+.hint a{color:var(--txt);font-weight:500}
+select{font:600 1rem var(--f-body);color:inherit;background:var(--paper);border:1.5px solid var(--edge);border-radius:6px;padding:9px 10px;max-width:100%}
+
+/* pas aan */
+.adv{background:color-mix(in srgb,var(--blush) 62%,var(--paper))}
+.adv summary{display:block;line-height:1.6;padding:13px clamp(16px,4vw,24px);cursor:pointer;list-style:none;font:500 .74rem var(--f-mono);text-transform:uppercase;letter-spacing:.05em}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;margin-right:10px;vertical-align:-4px;border-radius:50%;background:var(--txt);color:var(--paper);font:600 .9rem var(--f-body)}
+.adv[open] summary::before{content:"–"}
+.adv summary em{margin-left:8px;font-style:normal;text-transform:none;letter-spacing:0;font-weight:400;color:var(--soft)}
+.adv .in{padding:4px clamp(16px,4vw,24px) clamp(18px,4vw,24px)}
+
+/* overzicht */
+#overzicht{scroll-margin-top:12px}
+.res{margin:clamp(48px,8vw,80px) 0 0}
+.total{padding:clamp(22px,5vw,36px);background:var(--fill);color:var(--on-fill);border-radius:8px 8px 0 0}
+.total .k{font:500 .74rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+.total b{display:block;margin:10px 0 0;font-weight:600;font-size:clamp(3.4rem,15vw,7rem);line-height:.88;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.total p{margin:14px 0 0;font-size:1.02rem;line-height:1.45;max-width:46ch}
+.subs{display:grid;grid-template-columns:1fr 1fr}
+.subs div{padding:16px clamp(16px,4vw,24px)}
+.subs .v{background:var(--deep);color:var(--on-deep)}
+.subs .o{background:var(--blush);color:var(--on-blush)}
+.subs .sv{border-radius:0 0 0 8px}.subs .o{border-radius:0 0 8px 0}
+.subs span{display:block;font:500 .7rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+.subs b{display:block;margin-top:4px;font-weight:600;font-size:clamp(1.6rem,5vw,2.3rem);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.grp{display:flex;justify-content:space-between;align-items:baseline;margin:34px 0 0;padding:0 0 8px;border-bottom:2px solid var(--txt);font:500 .74rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+.grp b{font:600 1rem var(--f-body);letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+.list{list-style:none;margin:0;padding:0}
+.it{border-bottom:1px solid var(--line)}
+.it summary{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:baseline;padding:14px 0;cursor:pointer;list-style:none}
+.it summary::-webkit-details-marker{display:none}
+.it .nm{font-weight:600;font-size:1.05rem;line-height:1.3}
+.it .am{font-weight:600;font-size:1.25rem;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.it .am.min{color:var(--good)}
+.it .am.zero,.it .am.info{color:var(--soft);font-size:.95rem;font-weight:500}
+.it .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font:400 .7rem var(--f-mono);color:var(--soft)}
+.it .meta u{text-decoration:underline;text-underline-offset:3px}
+.tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font:500 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;border:1.5px solid transparent}
+.tag.vast{background:var(--fill);color:var(--on-fill)}
+.tag.voorstel{border-color:var(--txt);color:var(--txt)}
+.tag.raming{background:var(--blush);color:var(--on-blush)}
+.tag.plan{background:var(--sky);color:var(--on-sky)}
+.tag.eigen{background:var(--deep);color:var(--on-deep)}
+.it .why{margin:0 0 16px;padding:14px 16px;background:color-mix(in srgb,var(--blush) 50%,var(--paper));border-left:3px solid var(--fill);border-radius:0 4px 4px 0;font-weight:400;font-size:.96rem;line-height:1.55}
+.it .why a{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:18px 0 0;font:400 .72rem var(--f-mono)}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--deep);color:var(--on-deep);font:500 .74rem var(--f-mono);text-decoration:none;transform:translateY(110%);transition:transform .3s;border-top:3px solid var(--fill)}
+.bar.on{transform:none}
+.bar b{font:600 1.4rem var(--f-body);letter-spacing:-.02em}
+
+section.ex{margin:clamp(56px,10vw,96px) 0 0}
+.ex p{margin:0 0 1em;font-weight:400;font-size:1rem;line-height:1.62;max-width:62ch}
+.ex p b{font-weight:600}
+.src{margin:0;padding:0;list-style:none;font:400 .76rem/1.6 var(--f-mono)}
+.src li{padding:7px 0;border-bottom:1px solid var(--line)}
+.src a{font-weight:500;text-decoration-thickness:1px;text-underline-offset:3px}
+footer{margin:clamp(56px,10vw,96px) 0 0;padding:22px 0 calc(90px + env(safe-area-inset-bottom,0px));border-top:1.5px solid var(--txt);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;font:400 .72rem/1.6 var(--f-mono)}
+footer p{margin:0;max-width:56ch}
+.theme{background:none;border:1.5px solid var(--edge);border-radius:999px;padding:5px 12px;color:var(--txt);font:inherit;cursor:pointer;height:max-content}
+/* ===== boost: kop, ticker, animatie, desktop-layout ===== */
+.hero{position:relative;overflow:hidden}
+.hero h1,.hero .q{position:relative;z-index:1}
+.hero .yr{position:absolute;right:-.06em;bottom:-.2em;font-weight:700;font-size:clamp(9rem,34vw,21rem);line-height:.8;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.38);pointer-events:none;user-select:none}
+.ln{display:block;overflow:hidden;padding-bottom:.04em}
+.ln>span{display:block;animation:rise .9s cubic-bezier(.2,.7,.1,1) both}
+.ln:nth-child(2)>span{animation-delay:.08s}
+.hero .q{animation:fadeup .9s .25s cubic-bezier(.2,.7,.1,1) both}
+@keyframes rise{from{transform:translateY(105%)}to{transform:none}}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tick{margin:12px 0 0;overflow:hidden;border-top:1.5px solid var(--txt);border-bottom:1.5px solid var(--txt);white-space:nowrap;font:500 .74rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+.tick div{display:inline-flex;gap:28px;padding:10px 0;animation:tick 48s linear infinite}
+.tick span{display:inline-flex;align-items:center;gap:28px}
+.tick span::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--fill)}
+.tick b{font-weight:600;color:var(--fill)}
+@keyframes tick{to{transform:translateX(-50%)}}
+.seg button{transition:background .2s,color .2s,border-color .2s,transform .12s}
+.seg button:active{transform:scale(.95)}
+.step-h b{font-size:.9rem;padding:5px 11px}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.2,.7,.1,1),transform .8s cubic-bezier(.2,.7,.1,1)}
+.rv.in{opacity:1;transform:none}
+.grp{flex-wrap:wrap;row-gap:8px}
+.gbar{flex-basis:100%;height:6px;background:color-mix(in srgb,var(--blush) 60%,var(--paper));border-radius:3px;overflow:hidden}
+.gbar i{display:block;height:100%;background:var(--fill);border-radius:3px;transition:width .5s cubic-bezier(.2,.7,.1,1)}
+.gbar i.min{background:var(--good)}
+.it summary{transition:background .6s}
+.it.flash summary{background:color-mix(in srgb,var(--blush) 70%,var(--paper))}
+.total b{transition:transform .25s}
+.total b.bump{transform:scale(1.03)}
+@media (min-width:1080px){
+  .wrap{max-width:1240px}
+  .calc{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:40px;align-items:start}
+  .calc .res{margin-top:clamp(22px,4vw,32px);position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding-right:4px;scrollbar-width:thin}
+  .calc .res>.lbl{display:none}
+  .total b{font-size:5.4rem}
+  .bar{display:none}
+  .hero{padding:56px 56px 64px}
+  .ex{max-width:760px}
+}
+.row>.n,.row>select{justify-self:start}
+@media (max-width:700px){.hero{padding-bottom:calc(clamp(24px,5vw,44px) + 30vw)}.hero .yr{font-size:42vw;bottom:-.18em}}
+@media (prefers-reduced-motion:reduce){.ln>span,.hero .q{animation:none}.tick div{animation:none}.rv{opacity:1;transform:none}}
+@media (max-width:560px){
+  .subs{grid-template-columns:1fr}
+  .subs .v{border-radius:0}.subs .o{border-radius:0 0 8px 8px}
+  .step-h span{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="sh" href="https://thijsmensink.nl/lab"><svg viewBox="0 0 79 94" aria-hidden="true"><path fill="currentColor" d="M79 29.5V0H0v29.5S-1.2 80.2 39.3 94h.4C80.2 80.2 79 29.5 79 29.5z"/></svg>lab · thijs mensink</a>
+    <span id="stand">stand 26 okt 2026</span>
+  </header>
+
+  <main>
+    <div class="hero">
+      <span class="yr" aria-hidden="true">2027</span>
+      <h1 aria-label="Wat kost 2027 mij?"><span class="ln"><span>Wat kost</span></span><span class="ln"><span>2027 mij?</span></span></h1>
+      <p class="q">Wat ben ik in 2027 meer of minder kwijt door besluiten van de overheid?</p>
+    </div>
+    <div class="tick" aria-hidden="true"><div id="tick"></div></div>
+    <p class="intro">Alles staat al ingevuld voor een <b>gemiddeld huishouden</b>. Pas aan wat bij jou anders is. Wil je het precies? Open bij elk kopje <b>pas aan</b>. Bij elke post zie je of hij al vaststaat.</p>
+
+    <div class="calc">
+    <form id="form" autocomplete="off" onsubmit="return false">
+
+      <!-- 1 HUISHOUDEN -->
+      <div class="step">
+        <div class="step-h"><b>01</b><h2>Huishouden</h2><span>wie hoort erbij</span></div>
+        <div class="step-b">
+          <div class="row"><div class="fl">volwassenen</div><div class="seg" data-k="vol"><button type="button" data-v="1">alleen</button><button type="button" data-v="2">met z'n tweeën</button></div></div>
+          <div class="row"><div class="fl">kinderen onder 18</div><div class="seg" data-k="kids"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4+</button></div></div>
+          <div class="row"><div class="fl">AOW-leeftijd</div><div class="seg" data-k="aow" id="aow-seg"></div></div>
+        </div>
+        <details class="adv"><summary>pas aan <em>studenten, kinderopvang</em></summary><div class="in">
+          <div class="row"><div class="fl">studenten in hbo of universiteit</div><div class="seg" data-k="stud"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div></div>
+          <div class="row"><div class="fl">kinderopvang</div><div class="seg" data-k="ko"><button type="button" data-v="0">nee</button><button type="button" data-v="1">ja</button></div></div>
+          <div class="row" id="ko-row"><label class="fl" for="kod">dagen opvang per week, alle kinderen samen <output id="kod-o"></output></label><input id="kod" type="range" min="1" max="10" step="1"></div>
+        </div></details>
+      </div>
+
+      <!-- 2 INKOMEN -->
+      <div class="step">
+        <div class="step-h"><b>02</b><h2>Inkomen en vermogen</h2><span>belasting</span></div>
+        <div class="step-b">
+          <div class="row"><label class="fl" for="ink1">bruto jaarinkomen <output id="ink1-o"></output></label><input id="ink1" type="range" min="0" max="150000" step="1000"></div>
+          <div class="row" id="ink2-row"><label class="fl" for="ink2">bruto jaarinkomen partner <output id="ink2-o"></output></label><input id="ink2" type="range" min="0" max="150000" step="1000"></div>
+          <div class="row"><label class="fl" for="spaar">spaargeld <output id="spaar-o"></output></label><input id="spaar" type="range" min="0" max="250000" step="5000"></div>
+          <div class="row"><label class="fl" for="beleg">beleggingen <output id="beleg-o"></output></label><input id="beleg" type="range" min="0" max="250000" step="5000"></div>
+          <p class="hint">Inkomen inclusief vakantiegeld. Spaargeld en beleggingen samen, op 1 januari, zonder je huis en pensioen.</p>
+        </div>
+        <details class="adv"><summary>pas aan <em>soort inkomen, schulden, rendement</em></summary><div class="in">
+          <div class="row"><div class="fl">jouw inkomen komt uit</div><div class="seg" data-k="soort1"><button type="button" data-v="loon">loondienst</button><button type="button" data-v="zzp">eigen bedrijf (zzp)</button></div></div>
+          <div class="row" id="soort2-row"><div class="fl">inkomen partner komt uit</div><div class="seg" data-k="soort2"><button type="button" data-v="loon">loondienst</button><button type="button" data-v="zzp">eigen bedrijf (zzp)</button></div></div>
+          <div class="row"><label class="fl" for="schuld">schulden, behalve je hypotheek</label><div class="n"><span>€</span><input id="schuld" inputmode="numeric" placeholder="0"></div></div>
+          <div class="row"><label class="fl" for="rend">rendement beleggingen waar box 3 in 2027 mee rekent</label><div class="n"><input id="rend" inputmode="decimal"><i>%</i></div><p class="hint">Het kabinet wil 1,5 procentpunt erbij: van 6% naar ongeveer 7,5%. Het exacte percentage volgt later.</p></div>
+        </div></details>
+      </div>
+
+      <!-- 3 WONEN -->
+      <div class="step">
+        <div class="step-h"><b>03</b><h2>Wonen</h2><span>huur of koop</span></div>
+        <div class="step-b">
+          <div class="row"><div class="fl">je woont in een</div><div class="seg" data-k="woon"><button type="button" data-v="koop">koophuis</button><button type="button" data-v="sociaal">sociale huur</button><button type="button" data-v="midden">middenhuur</button><button type="button" data-v="vrij">vrije sector</button></div></div>
+          <div class="row" id="huur-row"><label class="fl" for="huur">kale huur per maand</label><div class="n"><span>€</span><input id="huur" inputmode="decimal"><i>/ maand</i></div></div>
+        </div>
+        <details class="adv"><summary>pas aan <em id="woon-adv-em">WOZ-waarde, hypotheekrente</em></summary><div class="in">
+          <div id="huur-adv">
+            <div class="row"><label class="fl" for="hpct">huurverhoging waar je mee rekent</label><div class="n"><input id="hpct" inputmode="decimal"><i>%</i></div><p class="hint" id="hpct-h"></p></div>
+          </div>
+          <div id="koop-adv">
+            <div class="row"><label class="fl" for="woz">WOZ-waarde</label><div class="n"><span>€</span><input id="woz" inputmode="numeric" placeholder="bijv. 440000"></div></div>
+            <div class="row"><label class="fl" for="rente">hypotheekrente per jaar</label><div class="n"><span>€</span><input id="rente" inputmode="numeric" placeholder="0"><i>/ jaar</i></div><p class="hint">Staat op je jaaroverzicht van de bank. Laat leeg als je geen hypotheek hebt.</p></div>
+          </div>
+        </div></details>
+      </div>
+
+      <!-- 4 ENERGIE -->
+      <div class="step">
+        <div class="step-h"><b>04</b><h2>Energie en water</h2><span>rekening en netbeheer</span></div>
+        <div class="step-b">
+          <div class="row"><label class="fl" for="nb">netbeheerder</label><select id="nb"></select><p class="hint">Staat op je energierekening. In de meeste regio's Liander, Enexis of Stedin.</p></div>
+          <div class="row"><div class="fl">aardgas</div><div class="seg" data-k="gas"><button type="button" data-v="1">ja</button><button type="button" data-v="0">nee, all-electric</button></div></div>
+          <div class="row"><div class="fl">zonnepanelen</div><div class="seg" data-k="zon"><button type="button" data-v="0">nee</button><button type="button" data-v="1">ja</button></div></div>
+        </div>
+        <details class="adv"><summary>pas aan <em>stroom, gas, water</em></summary><div class="in">
+          <div class="row"><div class="fl">verbruik per jaar</div><div class="pair">
+            <div class="n"><input id="kwh" inputmode="numeric" aria-label="Stroomverbruik in kWh per jaar"><i>kWh stroom</i></div>
+            <div class="n" id="m3-box"><input id="m3" inputmode="numeric" aria-label="Gasverbruik in m³ per jaar"><i>m³ gas</i></div>
+            <div class="n"><input id="wm3" inputmode="numeric" aria-label="Waterverbruik in m³ per jaar"><i>m³ water</i></div>
+          </div><p class="hint">Ingevuld op basis van je huishouden. Je echte verbruik staat op je jaarafrekening. Bij zonnepanelen vul je je afname van het net in.</p></div>
+        </div></details>
+      </div>
+
+      <!-- 5 ZORG -->
+      <div class="step">
+        <div class="step-h"><b>05</b><h2>Zorg</h2><span>premie, eigen risico, toeslag</span></div>
+        <div class="step-b">
+          <div class="row"><div class="fl">wie maakt het eigen risico meestal op?</div><div class="seg" data-k="er" id="er-seg"></div></div>
+          <div class="row"><div class="fl">zorgtoeslag</div><div class="seg" data-k="zt"><button type="button" data-v="0">nee</button><button type="button" data-v="1">ja</button></div></div>
+          <p class="hint">Twijfel je of een hoger eigen risico loont? Daarvoor is <a href="https://zorgkosten-2027.netlify.app" target="_blank" rel="noopener">Zorgkosten 2027</a>.</p>
+        </div>
+        <details class="adv"><summary>pas aan <em>je eigen premie, toeslag</em></summary><div class="in">
+          <div class="row"><div class="fl">basispremie per volwassene, per maand</div><div class="pair">
+            <div class="n"><span>€</span><input id="p26" inputmode="decimal" placeholder="156,50"><i>2026</i></div>
+            <div class="n"><span>€</span><input id="p27" inputmode="decimal" placeholder="169"><i>2027</i></div>
+          </div><p class="hint">Leeg laten = het gemiddelde waar het kabinet mee rekent (+€12,50 per maand). Je premie voor 2027 hoor je uiterlijk 12 november van je verzekeraar.</p></div>
+          <div class="row" id="ztb-row"><label class="fl" for="ztb">zorgtoeslag die je nu krijgt, per maand</label><div class="n"><span>€</span><input id="ztb" inputmode="decimal"><i>/ maand</i></div><p class="hint">Staat in je beschikking of in Mijn toeslagen. Nodig om te zien wat je verliest als je vermogen boven de nieuwe grens komt.</p></div>
+        </div></details>
+      </div>
+
+      <!-- 6 VERVOER -->
+      <div class="step">
+        <div class="step-h"><b>06</b><h2>Vervoer</h2><span>auto, vliegen, trein</span></div>
+        <div class="step-b">
+          <div class="row"><div class="fl">je auto rijdt op</div><div class="seg" data-k="auto"><button type="button" data-v="geen">geen auto</button><button type="button" data-v="benzine">benzine</button><button type="button" data-v="diesel">diesel</button><button type="button" data-v="lpg">lpg</button><button type="button" data-v="ev">elektrisch</button></div></div>
+          <div class="row" id="km-row"><label class="fl" for="km">kilometers per jaar <output id="km-o"></output></label><input id="km" type="range" min="0" max="50000" step="500"></div>
+          <div class="row"><div class="fl">vluchten per jaar, iedereen samen</div><div class="seg" data-k="vk"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="4">4</button><button type="button" data-v="6">6</button></div><p class="hint">Een retour telt als één vlucht. Hier binnen Europa, verre reizen onder pas aan.</p></div>
+        </div>
+        <details class="adv"><summary>pas aan <em>verbruik, verre vluchten, trein</em></summary><div class="in">
+          <div class="row" id="vb-row"><label class="fl" for="vb">verbruik: 1 liter op</label><div class="n"><input id="vb" inputmode="decimal"><i>km</i></div></div>
+          <div class="row"><div class="fl">verdere vluchten per jaar</div><div class="pair">
+            <div class="n"><input id="vm" inputmode="numeric" placeholder="0"><i>middellang</i></div>
+            <div class="n"><input id="vv" inputmode="numeric" placeholder="0"><i>ver</i></div>
+          </div><p class="hint">Middellang is 2.000 tot 5.500 km, zoals de Canarische Eilanden of Egypte. Ver is verder, zoals Thailand of de VS.</p></div>
+          <div class="row"><label class="fl" for="ns">uitgaven aan de trein per maand</label><div class="n"><span>€</span><input id="ns" inputmode="decimal" placeholder="0"><i>/ maand</i></div></div>
+        </div></details>
+      </div>
+    </form>
+
+    <section class="res" id="overzicht" aria-live="polite">
+      <div class="lbl">jouw overzicht 2027</div>
+      <div class="total"><span class="k" id="tot-k"></span><b id="tot"></b><p id="tot-p"></p></div>
+      <div class="subs"><div class="v"><span>vast of door jou ingevuld</span><b id="sub-vast"></b></div><div class="o"><span>nog niet zeker</span><b id="sub-open"></b></div></div>
+      <div class="legend"><span class="tag vast">vast</span><span class="tag voorstel">voorstel</span><span class="tag raming">raming</span><span class="tag plan">plan</span><span class="tag eigen">eigen invoer</span></div>
+      <div id="groups"></div>
+      <div class="grp"><span>niet meegeteld, wel goed om te weten</span></div>
+      <ul class="list" id="info"></ul>
+    </section>
+    </div>
+
+    <section class="ex">
+      <div class="lbl">hoe je dit leest</div>
+      <p><b>Vast</b> staat in een wet of besluit. <b>Voorstel</b> staat in het Belastingplan 2027. De Tweede Kamer stemt daar naar verwachting op 12 november over, de Eerste Kamer half december. <b>Raming</b> is een verwachting van het kabinet of een toezichthouder; het echte bedrag volgt later. <b>Plan</b> is een kabinetsplan dat nog een eigen wet nodig heeft. <b>Eigen invoer</b> rekent met jouw bedrag.</p>
+      <p>Netbeheer en treinkaartjes zijn geen kabinetsbesluit. De netbeheerkosten stelt de ACM vast, de toezichthouder van de overheid. De treinprijzen bepaalt NS zelf. Ze staan erin omdat bijna iedereen ze betaalt en ze in 2027 flink veranderen.</p>
+      <p>Gemeentelijke lasten zoals OZB, afvalstoffenheffing en parkeren tellen niet mee, omdat ze per gemeente verschillen. Gewone prijsstijgingen ook niet.</p>
+      <p>Dit is een indicatie, geen financieel advies. De inkomstenbelasting is benaderd: de tool rekent met loon of winst en gaat niet in op andere aftrekposten, de zelfstandigenaftrek of toeslagen die van je inkomen afhangen.</p>
+
+      <div class="lbl" style="margin-top:clamp(40px,7vw,64px)">bronnen</div>
+      <ul class="src">
+        <li><a href="https://www.rijksfinancien.nl/sites/default/files/bestanden/belastingplan-2027/pakket-belastingplan-2027/Fiscale-sleuteltabel-2027-incl-correctie-tarieven-energiebelasting-zelfstandigenaftrek.pdf" target="_blank" rel="noopener">Fiscale sleuteltabel 2027</a> · tarieven, heffingskortingen, energiebelasting, leidingwater</li>
+        <li><a href="https://www.eerstekamer.nl/wetsvoorstel/37022_belastingplan_2027" target="_blank" rel="noopener">Belastingplan 2027 (37.022)</a> · stand van de behandeling</li>
+        <li><a href="https://www.eerstekamer.nl/brief_in/20260930/voorstellen_op_box_3_koopkracht/f=/vn1fdr15xiz6.pdf" target="_blank" rel="noopener">Kamerbrief box 3 en koopkracht, 29 sep 2026</a> · heffingsvrij vermogen, toptarief, arbeidskorting</li>
+        <li><a href="https://www.rijksoverheid.nl/themas/overheid-en-democratie/prinsjesdag/zorg" target="_blank" rel="noopener">Rijksoverheid, Prinsjesdag: zorg</a> · eigen risico €400, premie €169</li>
+        <li><a href="https://www.rijksoverheid.nl/themas/overheid-en-democratie/prinsjesdag/koopkracht" target="_blank" rel="noopener">Rijksoverheid, Prinsjesdag: koopkracht</a> · kinderopvangtoeslag</li>
+        <li><a href="https://www.overtoeslagen.nl/actueel/nieuws/2026/10/07/vermogensgrens-gaat-omlaag-en-partnerbegrip-wordt-eenvoudiger" target="_blank" rel="noopener">Dienst Toeslagen, vermogensgrens 2027</a></li>
+        <li><a href="https://www.acm.nl/nl/node/29578" target="_blank" rel="noopener">ACM, netbeheerkosten 2027</a> en <a href="https://www.keuze.nl/nieuws/netbeheerkosten-2027-per-netbeheerder" target="_blank" rel="noopener">bedragen per netbeheerder</a></li>
+        <li><a href="https://www.rijksoverheid.nl/themas/belastingen-uitkeringen-en-toeslagen/belastingplan/plan-kabinet-voor-hogere-belasting-op-drinkwater" target="_blank" rel="noopener">Rijksoverheid, belasting op leidingwater</a></li>
+        <li><a href="https://aedes.nl/huurbeleid-en-betaalbaarheid/huurbeleid-2027" target="_blank" rel="noopener">Aedes, huurbeleid 2027</a> · rekenmethode maximale huurverhoging</li>
+        <li><a href="https://www.taxence.nl/nieuws/tweede-nota-van-wijziging-belastingplan-2027/" target="_blank" rel="noopener">Taxence, brandstofaccijns na 2e nota van wijziging</a></li>
+        <li><a href="https://ondernemersplein.overheid.nl/wetswijzigingen/hoge-tarief-vliegbelasting-stijgt-minder-hard/" target="_blank" rel="noopener">Ondernemersplein, vliegbelasting 2027</a></li>
+        <li><a href="https://www.treinreiziger.nl/treinkaartjes-volgend-jaar-bijna-5-procent-duurder-ook-kortingen-ns-gaan-omhoog/" target="_blank" rel="noopener">Treinreiziger.nl, NS-tarieven 2027</a></li>
+        <li><a href="https://zoek.officielebekendmakingen.nl/stcrt-2026-21984.pdf" target="_blank" rel="noopener">Staatscourant, collegegeld 2027-2028</a></li>
+        <li><a href="https://www.milieucentraal.nl/energie-besparen/inzicht-in-je-energierekening/gemiddeld-energieverbruik/" target="_blank" rel="noopener">Milieu Centraal, gemiddeld energieverbruik</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Een gratis tool van <a href="https://thijsmensink.nl">Thijs Mensink</a>. Geen advertenties, geen affiliate-links. Alles rekent in je browser. Niets wordt opgeslagen of verstuurd.</p>
+    <button class="theme" type="button" id="theme">donker</button>
+  </footer>
+</div>
+<a class="bar" id="bar" href="#overzicht"><span>jouw 2027</span><b id="bar-v"></b><span>bekijk ↓</span></a>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var eur = function(n){ var r = Math.round(n); return (r < 0 ? "−" : "") + "€" + Math.abs(r).toLocaleString("nl-NL"); };
+var signed = function(n){ var r = Math.round(n); return r === 0 ? "€0" : (r > 0 ? "+" : "−") + "€" + Math.abs(r).toLocaleString("nl-NL"); };
+/* getal uit een veld: "1.500" = 1500, "12,5" = 12,5; leeg = null */
+var num = function(v){ var s = String(v).trim().replace(/\s|€|%/g,""); if (!s) return null; if (/,/.test(s)) s = s.replace(/\./g,"").replace(",", "."); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,""); var x = parseFloat(s); return isFinite(x) && x >= 0 ? x : null; };
+
+/* ===== PARAMETERS (stand 26 okt 2026) ===== */
+var P = {
+  ib: {
+    26:{ s1:38883, s2:78426, r1:.3575, r1aow:.1785, r2:.3756, top:.495,
+         ahk:3115, ahkAow:1556, ahkVan:29736, ahkPct:.06398, ahkPctAow:.03195,
+         ak:5685, akVan:45592, akPct:.0651, akK:[[12300,996],[26500,5300]],
+         ok:2067, okVan:46002, okPct:.15 },
+    27:{ s1:39247, s2:80578, r1:.3623, r1aow:.1833, r2:.3816, top:.495,
+         ahk:3154, ahkAow:1596, ahkVan:30910, ahkPct:.06638, ahkPctAow:.03358,
+         ak:5889, akVan:47834, akPct:.0651, akK:[[12454,1142],[26830,5500]],
+         ok:1993, okVan:46577, okPct:.15 }
+  },
+  zvw: { 26:{ pct:.0485, max:79409 }, 27:{ pct:.0502, max:82547 } },
+  box3: { 26:{ hv:59357, bank:.0128, overig:.06, schuld:.027 }, 27:{ hv:30846, bank:.0128, schuld:.027 }, tarief:.36 },
+  premie: { 26:156.5, 27:169 },
+  er: 15,
+  ztPlus: { 1:130, 2:260 },               /* hogere maximale zorgtoeslag 2027, per jaar */
+  ztNu: { 1:129, 2:247 },                 /* maximale zorgtoeslag 2026 per maand (afgerond) */
+  ztVermogen: { 1:119122, 2:158748 },
+  eb: { kwh:-0.00435, m3:0.0189, vermindering:0.27 },
+  water: 0.12426, waterPP: 45,
+  nb: [["weet ik niet",null,null],["Liander",744.67,878.80],["Enexis",742.20,864.42],["Stedin",751.22,914.47],["Rendo",707.84,800.11],["Coteq",714.99,773.12],["Westland",731.04,742.07]],
+  nbGem: 141, nbStroom: 89,
+  energieStd: { 1:[1600,800], 2:[2500,1000], 3:[3000,1200], 4:[3400,1300] },
+  huur: { sociaal:{ pct:3.5, mnd:6 }, midden:{ pct:4.8, mnd:12 }, vrij:{ pct:3.7, mnd:12 } },
+  brandstof: { benzine:{ d:0.00847, vb:15 }, diesel:{ d:0, vb:18 }, lpg:{ d:0.05, vb:11 } },
+  kmStd: { geen:0, benzine:11100, diesel:17600, lpg:15000, ev:18100 },
+  vlucht: { k:0.79, m:19.62, v:29.18 },
+  ns: .047, college: 77 * 4 / 12
+};
+
+/* ===== REKENEN ===== */
+var c0 = function(x){ return Math.max(0, x); };
+function ahk(p, inc, aow){ var max = aow ? p.ahkAow : p.ahk, pct = aow ? p.ahkPctAow : p.ahkPct; return c0(max - c0(inc - p.ahkVan) * pct); }
+function ak(p, inc){
+  if (inc <= 0) return 0;
+  var pts = [[0,0]].concat(p.akK, [[p.akVan, p.ak]]);
+  for (var i = 1; i < pts.length; i++){ if (inc <= pts[i][0]){ var a = pts[i-1], b = pts[i]; return a[1] + (inc - a[0]) / (b[0] - a[0]) * (b[1] - a[1]); } }
+  return c0(p.ak - (inc - p.akVan) * p.akPct);
+}
+function ok(p, inc){ return c0(p.ok - c0(inc - p.okVan) * p.okPct); }
+function ib(y, inc, aow){
+  var p = P.ib[y], r1 = aow ? p.r1aow : p.r1;
+  var t = Math.min(inc, p.s1) * r1 + c0(Math.min(inc, p.s2) - p.s1) * p.r2 + c0(inc - p.s2) * p.top;
+  return c0(t - ahk(p, inc, aow) - (aow ? ok(p, inc) : ak(p, inc)));
+}
+function zvw(y, inc){ var z = P.zvw[y]; return Math.min(inc, z.max) * z.pct; }
+function box3(y, bank, overig, schuld, vol, rendOverig){
+  var p = P.box3[y], ro = y === 27 ? rendOverig : p.overig, hv = p.hv * vol;
+  var gr = bank + overig - schuld; if (gr <= hv || bank + overig <= 0) return 0;
+  var rend = bank * p.bank + overig * ro - schuld * p.schuld;
+  return c0(rend * (gr - hv) / gr * P.box3.tarief);
+}
+function marg(y, inc){ var p = P.ib[y]; return inc <= p.s1 ? p.r1 : p.r2; }  /* aftrek tegen maximaal het 2e-schijftarief */
+window.kostCalc = { ib:ib, box3:box3, zvw:zvw, ak:ak, ahk:ahk };
+
+var st = { vol:2, kids:1, aow:0, stud:0, ko:0, kod:2,
+  ink1:47000, ink2:30000, soort1:"loon", soort2:"loon", spaar:20000, beleg:0, schuld:0, rend:7.5,
+  woon:"koop", huur:900, hpct:null, woz:null, rente:null,
+  nb:0, gas:1, zon:0, kwh:3000, m3:1200, wm3:135,
+  er:0, zt:0, p26:null, p27:null, ztb:null,
+  auto:"benzine", km:11100, vb:15, vk:1, vm:0, vv:0, ns:0 };
+
+function build(){
+  var R = [], I = [], vol = st.vol, pers = vol + st.kids;
+  /* aow: 0 = niemand, 1 = één (jij), 2 = allebei */
+  var aow1 = st.aow >= 1, aow2 = vol === 2 && st.aow === 2;
+  var incs = [[st.ink1, aow1, st.soort1]]; if (vol === 2) incs.push([st.ink2, aow2, st.soort2]);
+
+  /* --- Belasting --- */
+  var dIb = 0; incs.forEach(function(x){ dIb += ib(27, x[0], x[1]) - ib(26, x[0], x[1]); });
+  R.push({ g:"Belasting", nm:"Inkomstenbelasting", v:dIb, s:"voorstel",
+    why:"De eerste schijf gaat van 35,75% naar 36,23%, de tweede van 37,56% naar 38,16%. Het toptarief van 49,50% begint later, bij €80.578. De algemene heffingskorting stijgt naar maximaal €3.154" + (aow1 || aow2 ? ", de ouderenkorting daalt van €2.067 naar €1.993." : ", de arbeidskorting naar maximaal €5.889.") + " Dit is een benadering: andere aftrekposten en de zelfstandigenaftrek zitten er niet in." });
+  var dB3 = box3(27, st.spaar, st.beleg, st.schuld, vol, st.rend / 100) - box3(26, st.spaar, st.beleg, st.schuld, vol);
+  R.push({ g:"Belasting", nm:"Belasting op spaargeld en beleggingen (box 3)", v:dB3, s:"plan",
+    why:"Het kabinet wil het heffingsvrij vermogen bijna halveren, van €59.357 naar €30.846 per persoon, en rekent met een hoger rendement op beleggingen (" + String(st.rend).replace(".", ",") + "% in plaats van 6%). Op spaargeld rekenen we met 1,28%. Dit moet nog via een aparte wet door de Tweede en Eerste Kamer, vóór 1 januari." });
+  if (st.woon === "koop" && st.rente){
+    var ewf = (st.woz || 0) * 0.0035, aftrek = c0(st.rente - ewf), hoog = vol === 2 ? Math.max(st.ink1, st.ink2) : st.ink1;
+    R.push({ g:"Wonen", nm:"Hypotheekrenteaftrek", v:-aftrek * (marg(27, hoog) - marg(26, hoog)), s:"voorstel",
+      why:"Je trekt je hypotheekrente af tegen maximaal het tarief van de tweede schijf. Dat gaat van 37,56% naar 38,16%. Daardoor levert je aftrek iets meer op. We rekenen met jouw rente min het eigenwoningforfait (0,35% van je WOZ-waarde), tegen het tarief van de hoogste verdiener." + (st.woz ? "" : " Vul je WOZ-waarde in voor een preciezer bedrag.") });
+  }
+
+  /* --- Zorg --- */
+  var eigenP = st.p26 != null && st.p27 != null;
+  var dPm = eigenP ? st.p27 - st.p26 : P.premie[27] - P.premie[26];
+  R.push({ g:"Zorg", nm:"Zorgpremie", v:dPm * 12 * vol, s: eigenP ? "eigen" : "raming",
+    why: eigenP ? "Je premie gaat van " + eur(st.p26) + " naar " + eur(st.p27) + " per maand. Voor " + vol + " volwassene" + (vol > 1 ? "n" : "") + " is dat " + signed(dPm * 12 * vol) + " per jaar. Kinderen zijn gratis verzekerd."
+      : "Het kabinet rekent met een gemiddelde basispremie van €169 per maand, €12,50 meer dan in 2026. Per volwassene is dat €150 per jaar. Kinderen zijn gratis verzekerd. Je eigen premie hoor je uiterlijk 12 november. Vul hem in bij Zorg, pas aan." });
+  R.push({ g:"Zorg", nm:"Eigen risico", v:P.er * st.er, s:"vast",
+    why:"Het verplichte eigen risico gaat van €385 naar €400. Heb je een vrijwillig hoger eigen risico, dan schuift alles €15 op. Je betaalt het alleen als je zorg gebruikt die eronder valt, zoals ziekenhuis, specialist en medicijnen. De huisarts telt niet mee. " + (st.er ? "Je gaf aan dat " + (st.er === 1 ? "één van jullie" : "jullie allebei") + " het meestal opmaakt." : "Je gaf aan dat niemand het meestal opmaakt.") });
+  var zzpOfAow = incs.filter(function(x){ return x[1] || x[2] === "zzp"; });
+  if (zzpOfAow.length){
+    var dZ = 0; zzpOfAow.forEach(function(x){ dZ += zvw(27, x[0]) - zvw(26, x[0]); });
+    R.push({ g:"Zorg", nm:"Inkomensafhankelijke bijdrage zorg", v:dZ, s:"raming",
+      why:"Zzp'ers en mensen met AOW of pensioen betalen zelf een bijdrage aan de zorg over hun inkomen. Die gaat van 4,85% naar 5,02%, over maximaal €82.547 in plaats van €79.409. In loondienst betaalt je werkgever die bijdrage." });
+  }
+  var verm = st.spaar + st.beleg - st.schuld, ztKwijt = st.zt && verm > P.ztVermogen[vol];
+  if (st.zt && !ztKwijt) R.push({ g:"Zorg", nm:"Zorgtoeslag", v:-P.ztPlus[vol], s:"raming",
+    why:"De maximale zorgtoeslag stijgt naar ongeveer €1.680 per jaar voor een alleenstaande en €3.223 voor partners. Dat vangt een groot deel van de hogere premie op. De definitieve bedragen volgen in november." });
+  if (ztKwijt){
+    var ztNu = (st.ztb != null ? st.ztb : P.ztNu[vol]) * 12;
+    R.push({ g:"Zorg", nm:"Zorgtoeslag vervalt", v:ztNu, s: st.ztb != null ? "eigen" : "vast",
+      why:"De vermogensgrens voor zorgtoeslag daalt per 2027 naar €119.122 voor een alleenstaande en €158.748 voor partners. Jullie vermogen (" + eur(verm) + ") ligt daarboven, dus in 2027 vervalt de toeslag. " + (st.ztb != null ? "We rekenen met jouw bedrag van " + eur(st.ztb) + " per maand." : "We rekenen met de maximale toeslag. Vul je eigen bedrag in bij Zorg, pas aan.") });
+  }
+
+  /* --- Wonen --- */
+  if (st.woon !== "koop"){
+    var h = P.huur[st.woon], pct = st.hpct != null ? st.hpct : h.pct;
+    R.push({ g:"Wonen", nm:"Huur", v:st.huur * pct / 100 * h.mnd, s: st.hpct != null ? "eigen" : "raming",
+      why:(st.woon === "sociaal" ? "Sociale huur mag per 1 juli 2027 maximaal stijgen met de gemiddelde inflatie van drie jaar plus 0,5 procentpunt, naar verwachting rond 3,5%. In 2027 betaal je die verhoging zes maanden."
+         : st.woon === "midden" ? "Middenhuur mag per 1 januari 2027 maximaal stijgen met de cao-loonstijging plus 1 procentpunt, naar verwachting ongeveer 4,8%."
+         : "Vrije-sectorhuur mag per 1 januari 2027 maximaal stijgen met de inflatie of de cao-loonstijging (de laagste van de twee), plus 1 procentpunt, naar verwachting ongeveer 3,7%.") + " Dit is de maximale verhoging; je verhuurder mag minder vragen. We rekenen met " + String(pct).replace(".", ",") + "%." });
+  }
+
+  /* --- Energie --- */
+  var nb = P.nb[st.nb], dNb = !st.gas ? P.nbStroom : nb[1] ? nb[2] - nb[1] : P.nbGem;
+  R.push({ g:"Energie en water", nm:"Netbeheerkosten", v:dNb, s:"raming", wie:"besluit ACM",
+    why: !st.gas ? "Zonder gasaansluiting rekenen we met de gemiddelde stijging voor stroom die de ACM noemt: ongeveer €89 per jaar. De ACM stelt de tarieven eind november vast."
+       : nb[1] ? nb[0] + " vroeg voor 2027 " + eur(nb[2]) + " per jaar voor stroom en gas, tegen " + eur(nb[1]) + " in 2026. Dat is een voorstel; de ACM stelt de tarieven eind november vast."
+       : "Gemiddeld stijgen de netbeheerkosten volgens de ACM met ongeveer €141 per jaar voor stroom en gas samen. Per netbeheerder verschilt het van ongeveer €11 tot €163. Kies je netbeheerder voor een preciezer bedrag." });
+  R.push({ g:"Energie en water", nm:"Energiebelasting", v:Math.min(st.kwh, 10000) * P.eb.kwh + (st.gas ? st.m3 * P.eb.m3 : 0) + P.eb.vermindering, s:"voorstel",
+    why:"De belasting op stroom daalt van €0,1108 naar €0,1065 per kWh, op gas stijgt hij van €0,7268 naar €0,7457 per m³. De vaste korting op je rekening blijft vrijwel gelijk (€628,69). We rekenen met " + st.kwh.toLocaleString("nl-NL") + " kWh" + (st.gas ? " en " + st.m3.toLocaleString("nl-NL") + " m³ gas" : "") + ". Alle bedragen inclusief btw." });
+  R.push({ g:"Energie en water", nm:"Belasting op leidingwater", v:st.wm3 * P.water, s:"voorstel",
+    why:"De belasting op leidingwater gaat van €0,437 naar €0,551 per m³, plus 9% btw. We rekenen met " + st.wm3 + " m³ per jaar." });
+
+  /* --- Vervoer --- */
+  if (st.auto !== "geen" && st.auto !== "ev"){
+    var b = P.brandstof[st.auto], vb = st.vb || b.vb;
+    R.push({ g:"Vervoer", nm:"Accijns op " + st.auto, v:st.km / vb * b.d, s: st.auto === "lpg" ? "raming" : "voorstel",
+      why:(st.auto === "benzine" ? "De tijdelijke korting op de benzineaccijns wordt kleiner: van €0,845 naar €0,852 per liter, plus btw."
+         : st.auto === "diesel" ? "De dieselaccijns blijft in 2027 vrijwel gelijk, omdat de korting wordt verlengd. Dat staat in een wijziging van het Belastingplan."
+         : "De korting op de lpg-accijns wordt niet verlengd. Het exacte tarief is nog niet gepubliceerd; we rekenen met ongeveer 5 cent per liter meer.") + " We rekenen met " + st.km.toLocaleString("nl-NL") + " km en 1 op " + String(vb).replace(".", ",") + "." });
+  }
+  if (st.auto === "ev") R.push({ g:"Vervoer", nm:"Wegenbelasting elektrische auto", v:0, s:"vast",
+    why:"Je betaalt in 2027 net als in 2026 70% van het tarief van een vergelijkbare benzineauto. Dat blijft zo tot en met 2028. Alleen de provinciale opcenten kunnen veranderen." });
+  if (st.vk || st.vm || st.vv) R.push({ g:"Vervoer", nm:"Vliegbelasting", v:st.vk * P.vlucht.k + st.vm * P.vlucht.m + st.vv * P.vlucht.v, s:"voorstel",
+    why:"Nu betaal je €30,25 per vertrekkende reiziger. Vanaf 2027 hangt het van de afstand af: €31,04 binnen Europa, €49,87 middellang en €59,43 ver. De verdeling naar afstand staat vast, het tarief voor verre vluchten is nog een voorstel. We rekenen met " + st.vk + " Europa, " + st.vm + " middellang en " + st.vv + " ver." });
+  if (st.ns) R.push({ g:"Vervoer", nm:"Treinkaartjes", v:st.ns * 12 * P.ns, s:"vast", wie:"besluit NS",
+    why:"NS verhoogt de prijzen per 1 januari 2027 met gemiddeld 4,7%. Dat is een besluit van NS, niet van het kabinet." });
+
+  /* --- Studie --- */
+  if (st.stud) R.push({ g:"Studie", nm:"Collegegeld", v:st.stud * P.college, s:"vast",
+    why:"Het wettelijk collegegeld gaat van €2.694 naar €2.771 per studiejaar, vanaf september 2027. In 2027 telt dat voor vier maanden. Vanaf 2028 is het €77 per jaar per student. De studiefinanciering stijgt ook, maar dat is geld voor de student." });
+
+  /* --- niet meegeteld --- */
+  if (st.zon) I.push({ nm:"Einde salderen", s:"vast", why:"Op 1 januari 2027 stopt de salderingsregeling. Wat dat jou kost, hangt af van je panelen, je verbruik en je leverancier. Voor veel huishoudens zijn dat honderden euro's per jaar. Reken het uit met de <a href=\"https://delightful-marshmallow-060092.netlify.app/\" target=\"_blank\" rel=\"noopener\">salderings-calculator</a>." });
+  if (st.ko) I.push({ nm:"Kinderopvangtoeslag", s:"voorstel", why:"Je krijgt in 2027 meer kinderopvangtoeslag. De maximale uurprijzen stijgen, bijvoorbeeld voor dagopvang van €11,23 naar €11,60. Tot een inkomen van ongeveer €72.000 krijg je voor het eerste kind 96% vergoed. Volgens het kabinet krijgt een gezin met twee keer modaal en twee dagen opvang ongeveer €700 meer. Bij " + st.kod + " dag" + (st.kod > 1 ? "en" : "") + " per week ligt dat bij jou " + (st.kod > 2 ? "waarschijnlijk hoger" : st.kod < 2 ? "waarschijnlijk lager" : "in die buurt") + ". Je precieze bedrag hangt af van je inkomen en uurprijs." });
+  if (st.kids) I.push({ nm:"Kindgebonden budget en kinderbijslag", s:"plan", why:"Het kabinet wilde het kindgebonden budget omlaag en de kinderbijslag omhoog doen. Dat wetsvoorstel ligt stil en wordt mogelijk vervangen vóór eind 2026. Daarom tellen we het nog niet mee. Wel vast: de vermogensgrens voor het kindgebonden budget daalt per 2027." });
+  if (st.woon === "koop") I.push({ nm:"Eigenwoningforfait", s:"voorstel", why:"Het eigenwoningforfait blijft 0,35% van de WOZ-waarde. Je betaalt alleen meer als je WOZ stijgt, en dat is geen overheidsbesluit." });
+  I.push({ nm:"Gemeentelijke lasten", s:"", why:"OZB, afvalstoffenheffing, rioolheffing en parkeren stelt je gemeente vast. Die zitten hier niet in. Je ziet ze in februari op je aanslag." });
+  return { R:R, I:I };
+}
+
+/* ===== TONEN ===== */
+var LBL = { vast:"vast", voorstel:"voorstel", raming:"raming", plan:"plan", eigen:"eigen invoer" };
+var tag = function(s){ return s ? '<span class="tag ' + s + '">' + LBL[s] + '</span>' : ""; };
+var ORDER = ["Belasting","Zorg","Wonen","Energie en water","Vervoer","Studie"];
+var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* getallen lopen naar hun nieuwe waarde */
+var shown = {};
+function tween(id, to, fmt){
+  var el = $(id), from = shown[id] == null ? to : shown[id]; shown[id] = to;
+  if (reduce || from === to){ el.textContent = fmt(to); return; }
+  var t0 = performance.now(), D = 450;
+  (function step(t){ var k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); })(t0);
+}
+var prev = {};
+function render(){
+  var o = build(), tot = 0, vast = 0;
+  o.R.forEach(function(r){ tot += r.v; if (r.s === "vast" || r.s === "eigen") vast += r.v; });
+  var open = {}; document.querySelectorAll("#groups .it details[open]").forEach(function(d){ open[d.dataset.nm] = 1; });
+  var sums = ORDER.map(function(g){ return o.R.filter(function(r){ return r.g === g; }).reduce(function(a,r){ return a + r.v; }, 0); });
+  var maxAbs = Math.max.apply(null, sums.map(Math.abs).concat([1]));
+  var changed = [];
+  $("groups").innerHTML = ORDER.map(function(g, gi){
+    var rs = o.R.filter(function(r){ return r.g === g; }); if (!rs.length) return "";
+    var sum = sums[gi];
+    rs.sort(function(a,b){ return Math.abs(b.v) - Math.abs(a.v); });
+    return '<div class="grp"><span>' + g + '</span><b>' + signed(sum) + '</b><span class="gbar"><i class="' + (sum < 0 ? "min" : "") + '" style="width:' + (Math.abs(sum) / maxAbs * 100).toFixed(1) + '%"></i></span></div><ul class="list">' + rs.map(function(r){
+      var v = Math.round(r.v), cls = v < 0 ? "min" : v === 0 ? "zero" : "";
+      if (prev[r.nm] != null && prev[r.nm] !== v) changed.push(r.nm); prev[r.nm] = v;
+      return '<li class="it" data-nm="' + r.nm + '"><details data-nm="' + r.nm + '"' + (open[r.nm] ? " open" : "") + '><summary><span class="nm">' + r.nm + '</span><span class="am ' + cls + '">' + signed(v) + '</span><span class="meta">' + tag(r.s) + (r.wie ? "<span>" + r.wie + "</span>" : "") + '<u>waarom?</u></span></summary><p class="why">' + r.why + '</p></details></li>';
+    }).join("") + '</ul>';
+  }).join("");
+  $("info").innerHTML = o.I.map(function(r){
+    return '<li class="it"><details><summary><span class="nm">' + r.nm + '</span><span class="am info">niet geteld</span><span class="meta">' + tag(r.s) + '<u>lees meer</u></span></summary><p class="why">' + r.why + '</p></details></li>';
+  }).join("");
+  changed.forEach(function(nm){ var li = document.querySelector('#groups .it[data-nm="' + nm + '"]'); if (li && !reduce){ li.classList.add("flash"); setTimeout(function(){ li.classList.remove("flash"); }, 700); } });
+  var t = Math.round(tot), s = (t >= 0 ? "+" : "−") + "€" + Math.abs(t).toLocaleString("nl-NL");
+  var big = function(x){ var r = Math.round(x); return (r >= 0 ? "+" : "−") + "€" + Math.abs(r).toLocaleString("nl-NL"); };
+  $("tot-k").textContent = t >= 0 ? "in 2027 ben je ongeveer zoveel méér kwijt" : "in 2027 ben je ongeveer zoveel minder kwijt";
+  if (shown.tot != null && Math.round(shown.tot) !== t && !reduce){ var tb2 = $("tot"); tb2.classList.add("bump"); setTimeout(function(){ tb2.classList.remove("bump"); }, 250); }
+  tween("tot", t, big);
+  $("tot-p").textContent = "Per jaar, ten opzichte van 2026. Per maand is dat " + (t >= 0 ? "+" : "−") + "€" + Math.abs(Math.round(tot / 12)).toLocaleString("nl-NL") + ". Alleen door besluiten van overheid, ACM en NS, niet door gewone prijsstijgingen.";
+  tween("sub-vast", Math.round(vast), signed);
+  tween("sub-open", Math.round(tot - vast), signed);
+  $("bar-v").textContent = s;
+}
+
+/* ===== INVOER ===== */
+function segAow(){
+  $("aow-seg").innerHTML = st.vol === 2
+    ? '<button type="button" data-v="0">nee</button><button type="button" data-v="1">één van ons</button><button type="button" data-v="2">allebei</button>'
+    : '<button type="button" data-v="0">nee</button><button type="button" data-v="1">ja</button>';
+  $("er-seg").innerHTML = st.vol === 2
+    ? '<button type="button" data-v="0">niemand</button><button type="button" data-v="1">één van ons</button><button type="button" data-v="2">allebei</button>'
+    : '<button type="button" data-v="0">nee</button><button type="button" data-v="1">ja</button>';
+}
+function syncUI(){
+  segAow();
+  document.querySelectorAll(".seg[data-k]").forEach(function(g){
+    var cur = String(st[g.dataset.k]);
+    g.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.v === cur); });
+  });
+  [["ink1",1],["ink2",1],["spaar",1],["beleg",1],["km",0],["kod",0]].forEach(function(x){
+    var id = x[0], el = $(id); el.value = st[id];
+    $(id + "-o").textContent = id === "km" ? st.km.toLocaleString("nl-NL") + " km" : id === "kod" ? st.kod : eur(st[id]) + (st[id] >= +el.max ? "+" : "");
+  });
+  $("ink2-row").hidden = $("soort2-row").hidden = st.vol !== 2;
+  $("huur-row").hidden = st.woon === "koop";
+  $("huur-adv").hidden = st.woon === "koop"; $("koop-adv").hidden = st.woon !== "koop";
+  $("woon-adv-em").textContent = st.woon === "koop" ? "WOZ-waarde, hypotheekrente" : "huurverhoging";
+  if (st.woon !== "koop"){ $("hpct").placeholder = String(P.huur[st.woon].pct).replace(".", ","); $("hpct-h").textContent = "Leeg laten = de verwachte maximale verhoging (" + String(P.huur[st.woon].pct).replace(".", ",") + "%). Je verhuurder laat in het voorjaar weten wat het wordt."; }
+  $("m3-box").hidden = !st.gas;
+  $("km-row").hidden = $("vb-row").hidden = st.auto === "geen" || st.auto === "ev";
+  if (st.auto === "ev") $("km-row").hidden = true;
+  $("ko-row").hidden = !st.ko;
+  $("ztb-row").hidden = !st.zt;
+  $("nb").value = st.nb;
+}
+function energieStd(){
+  var p = Math.min(4, st.vol + st.kids);
+  st.kwh = P.energieStd[p][0] + (st.gas ? 0 : 500); st.m3 = st.gas ? P.energieStd[p][1] : 0; st.wm3 = (st.vol + st.kids) * P.waterPP;
+  $("kwh").value = st.kwh; $("m3").value = st.m3; $("wm3").value = st.wm3;
+}
+
+$("nb").innerHTML = P.nb.map(function(n,i){ return '<option value="' + i + '">' + n[0] + '</option>'; }).join("");
+document.addEventListener("click", function(e){
+  var b = e.target.closest(".seg[data-k] button"); if (!b) return;
+  var k = b.parentNode.dataset.k, v = b.dataset.v;
+  st[k] = /^\d+$/.test(v) ? +v : v;
+  if (k === "vol"){ if (st.aow > 1 && st.vol === 1) st.aow = 1; if (st.er > st.vol) st.er = st.vol; }
+  if (k === "vol" || k === "kids" || k === "gas") energieStd();
+  if (k === "auto"){ st.km = P.kmStd[v]; if (P.brandstof[v]) { st.vb = P.brandstof[v].vb; $("vb").value = st.vb; } }
+  syncUI(); render();
+});
+["ink1","ink2","spaar","beleg","km","kod"].forEach(function(id){ $(id).addEventListener("input", function(e){ st[id] = +e.target.value; syncUI(); render(); }); });
+/* tekstvelden: leeg = standaard */
+var FIELDS = { huur:900, schuld:0, rend:7.5, hpct:null, woz:null, rente:null, kwh:null, m3:null, wm3:null, p26:null, p27:null, ztb:null, vb:null, vm:0, vv:0, ns:0 };
+Object.keys(FIELDS).forEach(function(id){
+  $(id).addEventListener("input", function(e){
+    var x = num(e.target.value);
+    if (id === "kwh" || id === "m3" || id === "wm3" || id === "vb"){ if (x != null) st[id] = x; }
+    else st[id] = x != null ? x : FIELDS[id];
+    render();
+  });
+});
+$("nb").addEventListener("change", function(e){ st.nb = +e.target.value; render(); });
+
+$("huur").value = st.huur; $("rend").value = "7,5"; $("vb").value = st.vb;
+
+/* ticker met de grootste wijzigingen */
+var TICK = [["eigen risico","€385 → €400"],["zorgpremie","+€12,50 p/m"],["box 3 vrijstelling","€59.357 → €30.846"],["netbeheer","tot +€163"],["schijf 1","35,75% → 36,23%"],["salderen","stopt 1 januari"],["vliegen ver","€30,25 → €59,43"],["leidingwater","+26%"],["NS","+4,7%"],["collegegeld","€2.694 → €2.771"]];
+var tk = TICK.map(function(x){ return "<span>" + x[0] + " <b>" + x[1] + "</b></span>"; }).join("");
+$("tick").innerHTML = tk + tk;
+
+/* stappen schuiven in beeld */
+if (!reduce && "IntersectionObserver" in window){
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin:"0px 0px -8% 0px" });
+  document.querySelectorAll(".step, .ex .lbl, .ex p").forEach(function(el){ el.classList.add("rv"); io.observe(el); });
+}
+energieStd(); syncUI(); render();
+
+/* balk onderin zolang het overzicht niet in beeld is */
+var bar = $("bar");
+if ("IntersectionObserver" in window){
+  var seen = false;
+  var upd = function(){ bar.classList.toggle("on", !seen && scrollY > 300 && $("overzicht").getBoundingClientRect().top > 0); };
+  new IntersectionObserver(function(es){ es.forEach(function(e){ seen = e.isIntersecting; }); upd(); }).observe($("overzicht"));
+  addEventListener("scroll", upd, { passive:true });
+}
+
+/* licht / donker */
+var root = document.documentElement, tb = $("theme");
+var dark = function(){ return root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+var sync = function(){ tb.textContent = dark() ? "licht" : "donker"; };
+tb.addEventListener("click", function(){ root.dataset.theme = dark() ? "light" : "dark"; sync(); });
+sync();
+})();
+</script>
+</body>
+</html>
