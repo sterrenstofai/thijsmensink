@@ -22,8 +22,9 @@ $("werk").innerHTML = WORK.map((w, i) => {
 /* 2. WebGL alleen als het kan en mag */
 const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const cv = $("gl");
-const gl = !reduce && (cv.getContext("webgl", { alpha:true, antialias:true, premultipliedAlpha:false }));
+let gl = !reduce && (cv.getContext("webgl", { alpha:true, antialias:true, premultipliedAlpha:false }));
 if (!gl) return;
+gl.getExtension("OES_standard_derivatives");
 const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
 const live = () => root.classList.contains("home") && root.classList.contains("gl");
 TM.homeOn = on => { root.classList.toggle("gl", on); root.classList.toggle("fine", on && fine); if (on) size(); else if (ixT) setIx(false); };
@@ -47,12 +48,131 @@ void main(){
   gl_Position = vec4(p / uRes * 2. - 1., 0., 1.);
   gl_Position.y *= -1.;
 }`;
-const FS = `
+const FS = `#extension GL_OES_standard_derivatives : enable
 precision highp float;
+uniform int uPat;
 uniform sampler2D uT; uniform vec2 uS, uM; uniform vec3 uPaper;
 uniform float uIA, uVel, uAxis, uFocus, uHover, uReveal, uTime, uPx;
 varying vec2 vUv;
 float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+/* de patronen: een idee per case, zie concept/patronen.html */
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+#ifdef GL_OES_standard_derivatives
+float aa(float d){float e=max(fwidth(d)*.75,1e-4);return smoothstep(e,-e,d);}
+#else
+float aa(float d){return smoothstep(.003,-.003,d);}
+#endif
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+vec3 hx(float r,float g,float b){return vec3(r,g,b)/255.;}
+float ease(float x){x=clamp(x,0.,1.);return x*x*x*(x*(x*6.-15.)+10.);}
+
+/* 1 ster die van vorm wisselt, met echo's */
+vec3 sterrenstof(vec2 p,float t){
+  vec3 red=hx(255.,38.,28.),blk=vec3(0.);
+  float beat=floor(t*.5),fr=ease(fract(t*.5)*1.6);
+  float p0=mix(.62,2.6,h21(vec2(beat,1.))),p1=mix(.62,2.6,h21(vec2(beat+1.,1.)));
+  float pw=mix(p0,p1,fr);
+  vec2 q=rot(t*.35+1.5708*.5*(beat+fr))*p;q=abs(q)+1e-4;
+  float d=pow(pow(q.x,pw)+pow(q.y,pw),1./pw);
+  float core=.17+.02*sin(t*2.);
+  vec3 col=blk;
+  float e=(d-core)*9.-t*1.3;float k=floor(e);
+  float line=aa(abs(fract(e)-.5)-.5+.11);
+  col=mix(col,red,line*step(core,d)*step(d,core+.335));
+  col=mix(col,red,aa(d-core));
+  return col;}
+
+/* 2 lanen: glanzende linten */
+vec3 lane(vec2 p,float t){
+  vec3 navy=hx(18.,24.,72.),org=hx(255.,92.,30.),peach=hx(255.,196.,160.),wht=hx(255.,244.,232.);
+  vec2 q=rot(-.5)*p;
+  float f=q.x*3.2+sin(q.y*2.6+t*.8)*.85+sin(q.y*5.3-t*.55)*.22+t*.12;
+  float s=fract(f);
+  vec3 col=s<.45?mix(navy,org,smoothstep(0.,.45,s)):s<.8?mix(org,peach,smoothstep(.45,.8,s)):mix(peach,wht,smoothstep(.8,1.,s));
+  col*=.86+.14*smoothstep(0.,.12,s);
+  return col;}
+
+/* 3 bouwdoos: tegels die op de tel klikken */
+vec3 mkc(float i){i=mod(i,5.);return i<1.?hx(255.,60.,36.):i<2.?hx(36.,70.,255.):i<3.?hx(255.,205.,30.):i<4.?hx(0.,190.,125.):hx(255.,140.,200.);}
+vec3 merkkit(vec2 p,float t){
+  vec2 g=(p+vec2(.5,.625))*3.;vec2 id=floor(g);vec2 u=fract(g)-.5;
+  float bt=t*.9,k=floor(bt),fr=ease(fract(bt)*2.2);
+  float a0=floor(h21(id+k*.37)*4.),a1=floor(h21(id+(k+1.)*.37)*4.);
+  u=rot(mix(a0,a1,fr)*1.5708)*u;
+  float ci=floor(h21(id+3.1)*5.);float kind=h21(id+9.2);
+  vec3 a=mkc(ci),b=kind<.5?vec3(0.):hx(244.,244.,244.);
+  float d=length(u+.5);
+  vec3 col=mix(b,a,aa(d-1.));
+  col=mix(col,b,aa(d-.5)*step(.75,h21(id+1.7)));
+  return col;}
+
+/* 4 nieuwsgierig: twee ogen */
+vec3 fosje(vec2 p,float t){
+  vec3 org=hx(255.,90.,24.),wht=hx(255.,246.,236.),blk=vec3(.03);
+  float bt=t*.75,k=floor(bt),fr=ease(fract(bt)*2.5);
+  vec2 l0=(vec2(h21(vec2(k,2.)),h21(vec2(k,5.)))-.5),l1=(vec2(h21(vec2(k+1.,2.)),h21(vec2(k+1.,5.)))-.5);
+  vec2 look=mix(l0,l1,fr)*.16;
+  float bl=fract(t*.27);float lid=1.-smoothstep(0.,.04,bl)*(1.-smoothstep(.04,.1,bl));
+  vec3 col=org;
+  for(int i=0;i<2;i++){
+    vec2 c=vec2(i==0?-.2:.2,-.02);vec2 q=p-c;
+    float eye=length(vec2(q.x,q.y/max(lid,.04)))-.165;
+    float pu=length(q-look)-.085;
+    col=mix(col,wht,aa(eye));
+    col=mix(col,blk,aa(max(pu,eye)));
+    col=mix(col,wht,aa(max(length(q-look-vec2(.03,.03))-.022,eye)));
+  }
+  /* oren */
+  for(int i=0;i<2;i++){
+    vec2 q=p-vec2(i==0?-.2:.2,.36+.012*sin(t*3.+float(i)));q.x=abs(q.x);
+    float tri=max(q.x*1.9+q.y-.2,-q.y-.02);
+    col=mix(col,blk,aa(tri));
+  }
+  return col;}
+
+/* 5 regels die zich schrijven */
+vec3 boek(vec2 p,float t){
+  vec3 yel=hx(255.,214.,0.),blk=vec3(.02);
+  float N=9.;float y=(p.y+.5)*N;float row=floor(y);float fy=fract(y);
+  float inb=step(0.,y)*step(y,N);
+  float cyc=t*.38;float k=floor(cyc);float ph=fract(cyc);
+  float ri=N-1.-row;
+  float len=mix(.3,1.,h21(vec2(row,k)));
+  float grow=ease((ph*1.9-ri*.085)*3.);
+  float wipe=ease((ph-.86)*8.);
+  float x=(p.x+.38)/.76;
+  float bar=step(0.,x)*step(x,len*grow)*step(wipe,x/len+.0001-.0001)*step(.2,fy)*step(fy,.8);
+  bar*=1.-step(1.,wipe);
+  return mix(yel,blk,bar*inb);}
+
+/* 6 de bal in een vloeibare draai */
+vec3 kemari(vec2 p,float t){
+  float r=length(p),a=atan(p.y,p.x);
+  float tw=a*2.+7.*sqrt(r)*(1.+.25*sin(t*.6))-t*1.5;
+  float v=sin(tw)+.35*sin(tw*2.+t+r*9.);
+  float s=.5+.5*v/1.35;
+  vec3 pk=hx(255.,30.,150.),pu=hx(110.,40.,255.),cy=hx(0.,235.,225.),dk=hx(12.,0.,40.);
+  vec3 col=s<.3?mix(dk,pu,s/.3):s<.6?mix(pu,pk,(s-.3)/.3):s<.85?mix(pk,cy,(s-.6)/.25):mix(cy,vec3(1.),(s-.85)/.15);
+  col*=smoothstep(0.,.16,r)*.35+.65;
+  float b=r-.11-.008*sin(t*3.);
+  vec3 ball=mix(vec3(1.),hx(200.,190.,255.),smoothstep(-.11,0.,-p.y*.6+p.x*.3-.02));
+  col=mix(col,ball,aa(b));
+  return col;}
+
+/* 7 strepen met een bult */
+vec3 sticky(vec2 p,float t){
+  vec3 red=hx(255.,45.,85.),navy=hx(16.,18.,70.);
+  vec2 c=vec2(.22*sin(t*.7),.3*sin(t*.9+1.));
+  vec2 q=p-c;float d=dot(q,q);
+  vec2 w=p+q*(-.75*exp(-d*9.));
+  w=rot(.5)*w;
+  float f=w.y*8.+.5*sin(w.x*5.+t*1.2)-t*.5;
+  float st=aa(abs(fract(f)-.5)-.25);
+  return mix(navy,red,st);}
+
+vec3 pat(vec2 p,float t){
+  if(uPat==0)return sterrenstof(p,t);if(uPat==1)return lane(p,t);if(uPat==2)return merkkit(p,t);
+  if(uPat==3)return fosje(p,t);if(uPat==4)return boek(p,t);if(uPat==5)return kemari(p,t);return sticky(p,t);}
 void main(){
   vec2 uv = vUv;
   /* de pen: het beeld bolt op onder de cursor */
@@ -65,8 +185,9 @@ void main(){
   /* cover */
   float pa = uS.x / uS.y; vec2 s = pa > uIA ? vec2(1., uIA / pa) : vec2(pa / uIA, 1.);
   vec2 t = (uv - .5) * s + .5;
-  vec2 sh = mix(vec2(0., 1.), vec2(1., 0.), uAxis) * uVel * .026 + (uv - uM) * h * .02;
-  vec3 c = vec3(texture2D(uT, t + sh).r, texture2D(uT, t).g, texture2D(uT, t - sh).b);
+  vec2 pp = (uv - .5) * vec2(uS.x / uS.y, -1.) * 1.25;
+  pp += mix(vec2(0., 1.), vec2(1., 0.), uAxis) * uVel * .12;        /* het patroon schuift mee met de beweging */
+  vec3 c = pat(pp, uTime);
   float g = dot(c, vec3(.299, .587, .114));
   c = mix(mix(vec3(g), uPaper, .5), c, uFocus);
   float r = box((vUv - .5) * uS, uS * .5, 12.);
@@ -80,7 +201,7 @@ try { pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw gl.getProgramInfoLog(pr); }
 catch (e) { root.classList.remove("gl", "fine"); TM.homeOn = null; console.warn(e); return; }
 gl.useProgram(pr);
-const U = {}; ["uRes","uC","uS","uVel","uAxis","uD","uT","uM","uPaper","uIA","uFocus","uHover","uReveal","uTime","uPx"].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+const U = {}; ["uRes","uC","uS","uVel","uAxis","uD","uT","uM","uPaper","uIA","uFocus","uHover","uReveal","uTime","uPx","uPat"].forEach(n => U[n] = gl.getUniformLocation(pr, n));
 /* vlak met 20 x 20 vakjes, zodat het kan buigen */
 const G = 20, vs = [];
 for (let y = 0; y < G; y++) for (let x = 0; x < G; x++){ const x0 = x / G, x1 = (x + 1) / G, y0 = y / G, y1 = (y + 1) / G; vs.push(x0,y0, x1,y0, x0,y1, x1,y0, x1,y1, x0,y1); }
@@ -98,7 +219,7 @@ function card(it){ /* geen beeld: de naam groot in het vak */
   x.fillStyle = p.line; x.fillRect(0, 0, 1200, 750); x.fillStyle = p.head;
   x.font = '500 150px "Neue Montreal", system-ui, sans-serif'; x.textAlign = "center"; x.textBaseline = "middle"; try { x.letterSpacing = "-7px"; } catch (e) {}
   x.fillText(it.w.n, 600, 375); if (it.tex) gl.deleteTexture(it.tex); it.tex = mkTex(c); it.ia = 1.6; it.pal = TM.pal; }
-function load(it){ if (it.want) return; it.want = true;
+function load(it){ if (it.want) return; it.want = true; it.tex = true; return;
   if (!it.w.img){ (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => card(it)); return; }
   const im = new Image(); im.decoding = "async"; im.onload = () => { it.tex = mkTex(im); it.ia = im.naturalWidth / im.naturalHeight; it.sharp = 0; }; im.src = innerWidth <= 860 ? src(it.w).replace("img/home/", "img/home/m/") : src(it.w); }
 
@@ -170,7 +291,7 @@ function frame(now){
   ix += (ixT - ix) * .075; if (Math.abs(ixT - ix) < .001) ix = ixT;
   const span = (horiz ? W : H) / step / 2 + 1;
   for (let i = 0; i < N; i++){ const it = items[i], dd = wrap(i - pos); if (ix === 0 && Math.abs(dd) > span + 1) continue; load(it);
-    if (!it.tex) continue; if (!it.w.img && it.pal !== TM.pal) card(it);
+    
     let m = Math.max(0, Math.min(1, ix * 1.6 - (i / N) * .6)); m = m * m * (3 - 2 * m);
     const f = Math.max(0, 1 - Math.abs(dd)), sc = .86 + .14 * f, g = cells[i], fo = f * f * (3 - 2 * f);
     const x = cx + (horiz ? dd * step : 0), y = cy + (horiz ? 0 : dd * step);
@@ -179,7 +300,7 @@ function frame(now){
     gl.uniform2f(U.uC, x + (g.x - x) * m, y + (g.y - y) * m); gl.uniform2f(U.uS, pw * sc + (g.w - pw * sc) * m, ph * sc + (g.h - ph * sc) * m);
     gl.uniform1f(U.uVel, vel * (1 - m) + Math.sin(m * 3.14159) * .35 * (i % 2 ? 1 : -1));
     gl.uniform1f(U.uD, dd * (1 - m)); gl.uniform1f(U.uIA, it.ia); gl.uniform1f(U.uFocus, fo + (1 - fo) * m); gl.uniform1f(U.uHover, ix ? 0 : hover * (Math.abs(dd) < .5 ? 1 : 0));
-    gl.bindTexture(gl.TEXTURE_2D, it.tex); gl.drawArrays(gl.TRIANGLES, 0, G * G * 6); }
+    gl.uniform1i(U.uPat, i); gl.drawArrays(gl.TRIANGLES, 0, G * G * 6); }
 }
 requestAnimationFrame(frame);
 window.__proto = { setIx, get pos(){ return pos; }, set target(v){ target = v; }, get target(){ return target; } };
