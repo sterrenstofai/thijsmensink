@@ -59,7 +59,7 @@ Dit is een kopie van de Mac-map `~/Pictures/thijsmensink-site`, gelijk aan wat l
    - **Staat sinds 3 dec 08:15 live** (per ongeluk: de werkbranch werd de productiebranch in Netlify). Werkt, nog niet op een echte iPhone getest.
    - 3 dec, Claude Code: toegepast op branch `claude/practical-babbage-0fmkr4` (bron, alle pagina's opnieuw gebouwd en geprerenderd, `[images]` in `netlify.toml`). Getest op iPhone-formaat in Chromium met nagebootste beelden: hooguit 8 beelden tegelijk geladen (was 119), terugval naar origineel en tekstkaart werkt. Nog niet live, nog niet op een echte iPhone getest.
    - De maandagtaak "Inspiratie thijsmensink.nl wekelijks bijwerken" staat sinds 3 dec **uit** (op verzoek van Thijs), zodat hij de fix niet overschrijft vanuit de Mac-map. Laat hem later in de repository werken in plaats van de Mac-map.
-2. **Nieuwe vorm.** Gebouwd in `nieuw/`, nog niet live. Zie het kopje "Nieuwe vorm (nieuw/)" hieronder.
+2. **Nieuwe vorm.** Gebouwd in `nieuw/`, live sinds 3 dec. Zie het kopje "Nieuwe vorm (nieuw/)" hieronder.
    Achtergrond: Thijs vindt de inhoud goed en de vorm saai. Referentie: https://quynh.moe. Nog te doen: de referentie echt bekijken (in de Cowork-chat was alleen de tekst te lezen, niet het beeld), dan een visueel concept, dan bouwen.
 3. **Voorstel "saai tot je kijkt"** (levende kaarten in de carrousel, 17 nov) is nooit live gezet. Waarschijnlijk vervallen door punt 2; vraag het na. Zie `docs/site-2026-11-17-carrousel.md`.
 4. **Beelden.** Boek van jou heeft geen beeld. De staande beelden van Sterrenstof en Fosje voor mobiel zijn schermopnames van 390 px breed.
@@ -68,15 +68,17 @@ Dit is een kopie van de Mac-map `~/Pictures/thijsmensink-site`, gelijk aan wat l
 
 ## Nieuwe vorm (nieuw/)
 
-Stand 3 dec 2026. Richting door Thijs goedgekeurd op basis van een prototype; de volledige site is daarna gebouwd en wacht op zijn oordeel. Niet live.
+**Live sinds 3 dec 2026** (Thijs: "Push", na testen). Dit is nu thijsmensink.nl. Het kopje "Wat er live staat" hierboven beschrijft de oude site.
 
-- `python3 nieuw/build.py` bouwt `nieuw/dist/` (losse pagina per URL, zelfde URL's als nu). Met `--preview` ook `nieuw/preview/index.html`: alles in één bestand, voor een voorbeeld als Artifact. Nodig: `beautifulsoup4`.
-- Inhoud komt uit de geprerenderde pagina's in de hoofdmap (teksten letterlijk gelijk). Vorm staat in `nieuw/src/`: `home.css`, `pages.css`, `legacy.css` (boek, calculator, logo's uit de oude stylesheet), `site.js`, `home.js`, `legacy-sal.js`.
-- Homepage: één scherm, eigen WebGL-carrousel (geen bibliotheken) met alleen werk (zeven items, geen lab-tools en geen AI Merk Spiegel; keuze van Thijs, 3 dec). Elk item is een bewegend patroon in code (shader in `home.js`, los concept in `nieuw/concept/patronen.html`), als proef in plaats van schermopnames; referentie Studio Dumbar. De lijst zonder WebGL gebruikt nog de schermopnames, index-overzicht, beeld wordt scherp uit grove pixels. Zonder WebGL of bij "minder beweging": gewone lijst met links.
+- `netlify.toml` bouwt met `pip install beautifulsoup4 && python3 nieuw/build.py` en publiceert `nieuw/dist/` (losse pagina per URL, zelfde URL's als voorheen). Terug naar de oude site: zie de opmerking in `netlify.toml`, of zet in Netlify een oudere deploy terug.
+- Met `--preview` bouwt het script ook `nieuw/preview/index.html`: alles in één bestand, voor een voorbeeld als Artifact (https://claude.ai/artifact/Jugtpbas84B8acnZdy9rEv, privé).
+- Inhoud komt uit de geprerenderde pagina's in de hoofdmap (teksten letterlijk gelijk). Tekst wijzigen betekent dus: die pagina's aanpassen (of de bron in `raw/source/`), niet `nieuw/`. Vorm staat in `nieuw/src/`: `home.css`, `pages.css`, `legacy.css` (boek, calculator, logo's uit de oude stylesheet), `site.js`, `home.js`, `legacy-sal.js`.
+- Homepage: één scherm, eigen WebGL-carrousel (geen bibliotheken) met alleen werk: Sterrenstof, My Memory Lane, Merkkit, Fosje, Boek van jou, Kemari, Sticky Bandits (geen lab-tools, geen AI Merk Spiegel; keuze van Thijs). Elk item is een bewegend patroon in code, zonder tekst (shader in `home.js`, los concept in `nieuw/concept/patronen.html`); referentie Studio Dumbar, https://studiodumbar.com/work. Zonder WebGL of bij "minder beweging": gewone lijst met links en de oude schermopnames.
 - Kleur: elk bezoek een andere uit acht (zacht, nacht, kobalt, lila, crème, perzik, roos, bos), binnen één bezoek gelijk. Lijst staat in `PALS` in `build.py`. De streep door "boring" kleurt mee. Dit wijkt af van `docs/huisstijl-zacht.md`; Thijs wilde dit zo.
-- Voorbeeld voor Thijs: https://claude.ai/artifact/Jugtpbas84B8acnZdy9rEv (privé).
-- Live zetten is nog niet ingericht: `netlify.toml` publiceert nog de oude site. **De werkbranch `claude/practical-babbage-0fmkr4` is de productiebranch in Netlify, dus een push daarheen bouwt de live site opnieuw.** Zet `[skip netlify]` in de commit zolang dat zo is.
-- Nog te doen: testen op een echte iPhone, OG-beelden en titels zijn per pagina overgenomen. **Ontbreekt nog:** de oude homepage in de stand "alles" had eigen inhoud die nergens anders staat (de regel "Merken, ventures en AI-oplossingen die geld opleveren." en het blok "saaiheid 100%" met de doorgestreepte bio). Vraag Thijs waar dat heen moet.
+- Interne links eindigen op een schuine streep (`/over/`), omdat Netlify `/over` anders eerst doorverwijst. De canonieke URL's in de pagina's staan nog zonder streep, zoals op de oude site.
+- **De werkbranch `claude/practical-babbage-0fmkr4` is de productiebranch in Netlify: elke push daarheen gaat direct live.** Zet `[skip netlify]` in de commit voor werk dat Thijs nog niet heeft gezien. Beter: maak `main` de productiebranch, dan krijgen werkbranches een voorbeeld-URL.
+- Getest in Chromium (desktop, iPhone-formaat, 360 px): alle 19 pagina's, links, formulier, calculator, inspiratie, terugval zonder WebGL en zonder JavaScript. Tests staan niet in de repository.
+- **Nog open:** niet getest op een echte iPhone. De oude homepage in de stand "alles" had eigen inhoud die nu nergens staat (de regel "Merken, ventures en AI-oplossingen die geld opleveren." en het blok "saaiheid 100%" met de doorgestreepte bio); vraag Thijs waar dat heen moet. De maandagtaak voor inspiratie staat nog uit.
 
 ## Verwante documenten
 

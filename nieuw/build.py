@@ -40,7 +40,7 @@ var i=null;try{var q=/[?&]kleur=(\\d)/.exec(location.search);if(q)i=+q[1];else{v
 if(i===null){var l=null;try{l=localStorage.getItem("palLast")}catch(e){}i=Math.floor(Math.random()*P.length);if(l!==null&&i===+l)i=(i+1)%%P.length}
 TM.setPal(i)})();"""
 
-LEGACY_HASH = """(function(){var h=location.hash.slice(1);if(!h)return;var m=/^(essay|case)-(.+)$/.exec(h),t=m?(m[1]==="essay"?"/essays/":"/projecten/")+m[2]:(/^(projecten|lab|essays|over|spreker|boek|inspiratie|contact)$/.test(h)?"/"+h:null);if(t)location.replace(t)})();"""
+LEGACY_HASH = """(function(){var h=location.hash.slice(1);if(!h)return;var m=/^(essay|case)-(.+)$/.exec(h),t=m?(m[1]==="essay"?"/essays/":"/projecten/")+m[2]+"/":(/^(projecten|lab|essays|over|spreker|boek|inspiratie|contact)$/.test(h)?"/"+h+"/":null);if(t)location.replace(t)})();"""
 
 NAV = [("projecten", "werk"), ("lab", "lab"), ("essays", "essays"), ("over", "over"), ("spreker", "spreker"), ("boek", "boek"), ("inspiratie", "inspiratie")]
 RATIOS = ["3/4", "1/1", "16/10", "2/3", "4/5", "5/4", "9/14", "1/1", "4/3", "3/4", "16/9", "4/5"]
@@ -184,7 +184,7 @@ def build_site():
     (DIST / "assets").mkdir(parents=True)
     (DIST / "assets/site.css").write_text(css("/"))
     (DIST / "assets/site.js").write_text((SRC / "legacy-sal.js").read_text() + "\n" + (SRC / "site.js").read_text())
-    (DIST / "assets/home.js").write_text((SRC / "home.js").read_text())
+    (DIST / "assets/home.js").write_text(re.sub(r'url:"(/projecten/[a-z-]+)"', r'url:"\1/"', (SRC / "home.js").read_text()))
     copy_assets(DIST, True)
     for f in ("robots.txt", "sitemap.xml"):
         shutil.copy2(ROOT / f, DIST / f)
@@ -216,6 +216,9 @@ def build_site():
 </body>
 </html>
 '''
+        # Netlify stuurt /over door naar /over/. Interne links wijzen daarom direct naar de versie met schuine streep:
+        # zonder omweg, en de paginawissel blijft vloeiend.
+        page = re.sub(r'(<a\b[^>]*?href=")(?:https://thijsmensink\.nl)?(/[a-z0-9/-]*[a-z0-9])(")', r'\1\2/\3', page)
         out = DIST / r.strip("/") / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page)
