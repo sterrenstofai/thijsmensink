@@ -5,7 +5,6 @@ const WORK = [
   { n:"My Memory Lane", l:"mymemorylane.nl", s:"Een plek waar je verhalen, foto's en wensen bewaard blijven voor wie na je komt.", img:"my-memory-lane", url:"https://www.mymemorylane.nl" },
   { n:"Merkkit", l:"merkkit.nl", s:"", img:"merkkit", url:"https://merkkit.nl" },
   { n:"Fosje", l:"fosje.com", s:"", img:"fosje", url:"https://fosje.com" },
-  { n:"AI Merk Spiegel", l:"aimerkspiegel.nl", s:"Een merkaudit voor het moment dat een model meekiest.", img:"ai-merk-spiegel", url:"https://aimerkspiegel.nl" },
   { n:"Boek van jou", l:"binnenkort", s:"", img:"", url:"" },
   { n:"Kemari®", l:"2020", s:"Sticky Bandits en Vazquez samen. Veertig specialisten, één ambitie.", img:"kemari", url:"/projecten/kemari" },
   { n:"Sticky Bandits", l:"2017", s:"Mijn eerste bureau. Vanuit Twente hielpen we internationale merken digitaal worden.", img:"sticky-bandits", url:"/projecten/sticky-bandits" },
