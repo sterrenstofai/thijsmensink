@@ -1380,6 +1380,24 @@ const essayList = list => `<ol class="elist">${list.map(e => `
   <li><a href="#essay-${e.slug}"><span class="t">${esc(e.title)}${e.tool ? ` <small class="es-tool-i">· ${esc(e.tool)}</small>` : ""}</span>${arrowNE}<span class="d">${fmt(e.date)}</span></a></li>`).join("")}</ol>`;
 
 const shotImg = s => IMG["shot-" + s.slug] || s.src || "";
+/* INSPIRATIE-BEELDEN (3 dec 2026) — de pagina liet een telefoon vastlopen: ruim honderd grote beelden van andere sites stonden tegelijk in het geheugen.
+   Nu laadt een beeld pas als het bijna in beeld is, verkleind via Netlify (netlify.toml, [images]), en wordt het weer losgelaten als het ver uit beeld is.
+   Lukt de verkleinde versie niet, dan volgt het origineel; lukt dat ook niet, dan wordt het een tekstkaart (zie de error-afhandeling verderop).
+   Nieuwe bron in inspiratie.json? Zet het domein in SHOT_CDN en in netlify.toml, anders laadt het origineel op volle grootte. */
+const PIX = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const SHOT_CDN = /^https:\/\/(assets\.awwwards\.com|cdn\.recent\.design|www\.marketingfacts\.nl|www\.frankwatching\.com|mobbin\.com)\//;
+const shotUrl = (u, w) => SHOT_CDN.test(u) ? `/.netlify/images?url=${encodeURIComponent(u)}&w=${w}&q=72` : u;
+const shotAttrs = (u, w) => { const c = shotUrl(u, w); return `src="${esc(c)}"${c !== u ? ` data-try="cdn" data-shot-src="${esc(u)}" data-on="1"` : ""}`; };
+let shotT = 0;
+function shotScan(){
+  const ims = document.querySelectorAll(".mb-im img[data-shot-src]"); if (!ims.length) return;
+  const vh = innerHeight, dpr = Math.min(devicePixelRatio || 1, 3);
+  ims.forEach(im => { const r = im.parentElement.getBoundingClientRect(); if (!r.width && !r.height) return;
+    if (r.bottom > -vh * .8 && r.top < vh * 1.8){ if (im.dataset.on !== "1"){ im.dataset.on = "1"; const u = im.dataset.shotSrc, c = shotUrl(u, r.width * dpr > 700 ? 960 : 640); im.dataset.try = c === u ? "orig" : "cdn"; im.src = c; } }
+    else if ((r.bottom < -vh * 3 || r.top > vh * 4) && im.dataset.on === "1"){ im.dataset.on = "0"; im.dataset.try = ""; im.src = PIX; } });
+}
+const shotKick = () => { if (shotT) return; shotT = setTimeout(() => { shotT = 0; shotScan(); }, 120); };
+addEventListener("scroll", shotKick, { passive: true }); addEventListener("resize", shotKick);
 const shotList = () => {
   if (SHOTS.length) return SHOTS;
   if (!DRAFT) return [];
@@ -1395,7 +1413,7 @@ const tallFor = (s,ar) => { const [w,h] = ar.split("/").map(Number); return w / 
 const typeCard = (s,i,ar) => `<span class="mb-type" data-c="${TYPE_C[i % 3]}"${ar ? ` style="--ar:${tallFor(s,ar)}"` : ""}><span class="mb-q">${esc(s.title)}</span><span class="mb-src">${esc(s.by || "")}${s.site ? " · " + esc(s.site) : ""}</span></span>`;
 const shotVisual = (s,i,ar) => s.ph
   ? `<span class="mb-im" style="--ar:${ar || s.ar || "4/5"}"><svg viewBox="0 0 79 94" aria-hidden="true"><use href="#i-shield"/></svg></span>`
-  : shotImg(s) ? `<span class="mb-im has-img"${ar ? ` style="--ar:${ar}"` : ""}><img src="${esc(shotImg(s))}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>` : typeCard(s,i,ar);
+  : shotImg(s) ? `<span class="mb-im has-img"${ar ? ` style="--ar:${ar}"` : ""}><img src="${PIX}" data-shot-src="${esc(shotImg(s))}" alt="" decoding="async" referrerpolicy="no-referrer"></span>` : typeCard(s,i,ar);
 const shotTile = (s,i,k) => `<button class="mb-it${s.ph ? " mb-ph" : ""}" type="button" data-shot="${i}" data-cat="${s.cat}"${k !== undefined ? ` style="--rot:${(k % 2 ? 1 : -1) * (0.4 + (k % 3) * 0.3)}deg"` : ""} aria-label="${esc(s.title)}${s.by ? ", " + esc(s.by) : ""}${s.site ? ", via " + esc(s.site) : ""}">
   ${shotVisual(s,i,k !== undefined ? RATIOS[k % RATIOS.length] : "")}
   <span class="mb-cap"><span class="mb-cat">.${esc(s.cat)}</span>${shotImg(s) || s.ph ? `<span class="mb-t">${esc(s.title)}</span>` : ""}<span class="mb-by">${esc(s.by || "")}${s.site ? " · via " + esc(s.site) : ""}</span></span></button>`;
@@ -2311,10 +2329,12 @@ let genRT; addEventListener("resize", () => { clearTimeout(genRT); genRT = setTi
 
 /* inspiratie: filters + lightbox */
 function bindShots(){
+  shotScan(); setTimeout(shotScan, 400);
   const fs = document.querySelectorAll(".mb-f");
   fs.forEach(b => b.addEventListener("click", () => {
     fs.forEach(x => x.setAttribute("aria-pressed", x === b));
     document.querySelectorAll("#mb .mb-it").forEach(it => { it.hidden = b.dataset.f !== "alles" && it.dataset.cat !== b.dataset.f; });
+    shotKick();
   }));
   const sh = $("#mb-shuffle"), mb = $("#mb"); if (!sh || !mb) return;
   sh.addEventListener("click", () => {
@@ -2322,11 +2342,14 @@ function bindShots(){
     const l = shotList(), f = (document.querySelector('.mb-f[aria-pressed="true"]') || {}).dataset?.f || "alles";
     mb.innerHTML = shotOrder.map((i,k) => shotTile(l[i], i, k)).join("");
     if (f !== "alles") mb.querySelectorAll(".mb-it").forEach(it => { it.hidden = it.dataset.cat !== f; });
+    shotScan();
   });
 }
 /* beeld van de bron niet beschikbaar? dan wordt het een typografische kaart */
 document.addEventListener("error", e => {
   const im = e.target; if (!(im instanceof HTMLImageElement)) return;
+  if (im.dataset.try === "cdn"){ im.dataset.try = "orig"; im.src = im.dataset.shotSrc; return; }
+  if (im.getAttribute("src") === PIX) return;
   const tile = im.closest(".mb-it"), inLb = im.closest("#lb-fig");
   const btn = tile || (inLb && lbCur); if (!btn) return;
   const i = +btn.dataset.shot, s = shotList()[i]; if (!s) return;
@@ -2339,7 +2362,7 @@ function lbShow(btn){
   const s = shotList()[+btn.dataset.shot]; if (!s) return;
   $("#lb-t").hidden = !shotImg(s) && !s.ph;
   const im = shotImg(s), i = +btn.dataset.shot;
-  $("#lb-fig").innerHTML = s.ph ? shotVisual(s,i) : im ? `<img src="${esc(im)}" alt="${esc(s.title)}${s.by ? ", " + esc(s.by) : ""}" referrerpolicy="no-referrer">` : typeCard(s,i);
+  $("#lb-fig").innerHTML = s.ph ? shotVisual(s,i) : im ? `<img ${shotAttrs(im, 1400)} alt="${esc(s.title)}${s.by ? ", " + esc(s.by) : ""}" referrerpolicy="no-referrer">` : typeCard(s,i);
   $("#lb-cat").textContent = "." + s.cat;
   $("#lb-t").textContent = s.title;
   $("#lb-note").innerHTML = s.note ? esc(s.note) : "";
@@ -2397,7 +2420,7 @@ function route(){
 }
 const setMenu = o => { $("#top").classList.toggle("open", o); $("#menu-btn").setAttribute("aria-expanded", o); $("#menu-lbl").textContent = o ? "sluit" : "menu";
   if (o) { const im = shotList().filter(x => shotImg(x)).sort(() => Math.random() - .5).slice(0,3);
-    $("#ovl-shots").innerHTML = im.map(x => `<a href="#inspiratie" aria-label="${esc(x.title)}"><img src="${esc(shotImg(x))}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>`).join(""); } };
+    $("#ovl-shots").innerHTML = im.map(x => `<a href="#inspiratie" aria-label="${esc(x.title)}"><img ${shotAttrs(shotImg(x), 320)} alt="" loading="lazy" referrerpolicy="no-referrer"></a>`).join(""); } };
 $("#menu-btn").addEventListener("click", () => setMenu(!$("#top").classList.contains("open")));
 document.querySelectorAll("#ovl a").forEach(l => l.addEventListener("click", () => setMenu(false)));
 addEventListener("keydown", e => { if (e.key === "Escape" && $("#top").classList.contains("open")) { setMenu(false); $("#menu-btn").focus(); } });

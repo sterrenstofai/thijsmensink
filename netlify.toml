@@ -4,3 +4,14 @@
 [build]
   command = "rm -rf _site && mkdir _site && cp -R index.html _redirects robots.txt sitemap.xml inspiratie.json boek contact essays inspiratie lab over projecten spreker img fonts video _site/"
   publish = "_site"
+
+# [images]: Netlify mag de inspiratiebeelden van deze sites verkleinen (inspiratiepagina liep vast op iPhone, 3 dec 2026).
+# Zie shotUrl en SHOT_CDN in raw/source/page4.html. Nieuwe bron in inspiratie.json? Zet het domein daar en hier.
+[images]
+  remote_images = [
+    "https://assets\\.awwwards\\.com/.*",
+    "https://cdn\\.recent\\.design/.*",
+    "https://www\\.marketingfacts\\.nl/.*",
+    "https://www\\.frankwatching\\.com/.*",
+    "https://mobbin\\.com/.*"
+  ]

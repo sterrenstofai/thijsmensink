@@ -23,6 +23,9 @@ Persoonlijke site van Thijs Mensink. Dit bestand is de overdracht van de Cowork-
 
 ## Hoe de site nu in elkaar zit
 
+- Sinds 3 dec staat alles in de Git-repository `sterrenstofai/thijsmensink` (openbaar, met akkoord van Thijs). `netlify.toml` publiceert alleen `_site/`: de build kopieert daarin de sitebestanden, zodat `CLAUDE.md`, `docs/`, `raw/` en `Claude outputs/` buiten de site blijven.
+- Lokaal bouwen: in `raw/source/` staan de paden in `build.py` en `prerender.py` nog op de oude Cowork-mappen (`/mnt/user-data/outputs/thijsmensink.nl` en `/home/claude/dist`). Pas die aan, of maak de mappen, voordat je bouwt. `prerender.py` heeft een SPA-server op poort 8775 nodig die de build plus `inspiratie.json` serveert.
+
 - Eén bronbestand: `raw/source/page4.html` (ongeveer 230 kB, alle HTML, CSS en JS). Verwachte sha256 van de live-versie begint met `7040f81f`.
 - `raw/source/build.py page4.html` bouwt `index.html` en kopieert `img/`, `video/`, `fonts/`.
 - `raw/source/prerender.py` maakt met Playwright per route een eigen `index.html`, plus `sitemap.xml`, `robots.txt` en `_redirects`.
@@ -53,6 +56,8 @@ Dit is een kopie van de Mac-map `~/Pictures/thijsmensink-site`, gelijk aan wat l
 ## Open punten
 
 1. **Inspiratiepagina loopt vast op iPhone** (gemeld 3 dec). Oplossing is gebouwd en getest in een testbrowser, nog niet live: `patch_inspiratie.py` en `netlify.toml`. Zie `raw/inspiratie-fix/` en `docs/site-2026-12-03-inspiratie-fix.md`. De live `inspiratie.json` heeft 105 items; bouw dus vanaf de Mac-map of de repository.
+   - 3 dec, Claude Code: toegepast op branch `claude/practical-babbage-0fmkr4` (bron, alle pagina's opnieuw gebouwd en geprerenderd, `[images]` in `netlify.toml`). Getest op iPhone-formaat in Chromium met nagebootste beelden: hooguit 8 beelden tegelijk geladen (was 119), terugval naar origineel en tekstkaart werkt. Nog niet live, nog niet op een echte iPhone getest.
+   - De maandagtaak "Inspiratie thijsmensink.nl wekelijks bijwerken" staat sinds 3 dec **uit** (op verzoek van Thijs), zodat hij de fix niet overschrijft vanuit de Mac-map. Laat hem later in de repository werken in plaats van de Mac-map.
 2. **Nieuwe vorm.** Thijs vindt de inhoud goed en de vorm saai. Referentie: https://quynh.moe. Nog te doen: de referentie echt bekijken (in de Cowork-chat was alleen de tekst te lezen, niet het beeld), dan een visueel concept, dan bouwen.
 3. **Voorstel "saai tot je kijkt"** (levende kaarten in de carrousel, 17 nov) is nooit live gezet. Waarschijnlijk vervallen door punt 2; vraag het na. Zie `docs/site-2026-11-17-carrousel.md`.
 4. **Beelden.** Boek van jou heeft geen beeld. De staande beelden van Sterrenstof en Fosje voor mobiel zijn schermopnames van 390 px breed.
