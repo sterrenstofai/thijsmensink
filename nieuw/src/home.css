@@ -27,8 +27,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .claim .ln>span{display:inline-block;transform:translateY(105%);animation:rise .9s var(--ease) forwards}
 .claim .ln:nth-child(2)>span{animation-delay:.08s}.claim .ln:nth-child(3)>span{animation-delay:.16s}
 @keyframes rise{to{transform:none}}
-.boring{position:relative;display:inline-block}
-.boring::after{content:"";position:absolute;left:-4%;right:-4%;top:54%;height:.1em;background:var(--fill);border-radius:2px;transform:rotate(-3deg) scaleX(0);transform-origin:0 50%;animation:pen .5s .95s var(--ease) forwards}
 @keyframes pen{to{transform:rotate(-3deg) scaleX(1)}}
 
 .info{min-height:9.2em}
