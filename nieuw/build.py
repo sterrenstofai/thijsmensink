@@ -30,7 +30,7 @@ PALS = [
     dict(n="bos",    dark=1, paper="#14261d", txt="#e4eadc", head="#eef2e6", soft="#9db3a4", line="#24392e", fill="#d7ff4f", on="#14261d"),
 ]
 
-PAL_JS = """(function(){var P=%s,r=document.documentElement,TM=window.TM={PALS:P,A:"%s",SPA:%s,onPal:[],pal:0};r.classList.add("js");
+PAL_JS = """(function(){var P=%s,r=document.documentElement,TM=window.TM={PALS:P,A:"%s",SPA:%s,onPal:[],pal:0};r.classList.add("js");try{if(sessionStorage.getItem("tm-cur")==="1"&&!matchMedia("(prefers-reduced-motion:reduce)").matches)r.classList.add("arrive")}catch(e){}
 TM.setPal=function(i){i=((i%%P.length)+P.length)%%P.length;TM.pal=i;var p=P[i];r.dataset.theme=p.dark?"dark":"light";r.style.colorScheme=p.dark?"dark":"light";
 ["paper","txt","head","soft","line","fill","on"].forEach(function(k){r.style.setProperty("--"+k,p[k])});
 var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=p.paper;

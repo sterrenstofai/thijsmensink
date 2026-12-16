@@ -122,6 +122,95 @@ function pen(){ if (!fine) return; const el = document.createElement("div"); el.
   const f = () => { requestAnimationFrame(f); if (!on || root.classList.contains("gl") && root.classList.contains("home")){ el.style.opacity = 0; return; } el.style.opacity = "";
     x += (tx - x) * .22; y += (ty - y) * .22; el.style.transform = `translate(${x}px,${y}px)`; }; requestAnimationFrame(f); }
 
-function init(scope){ if (reduce) return; split(scope); bands(scope); fills(scope); }
+/* ---------- 5. inkt: de pen laat op elke pagina een spoor van patroon achter, dat weer opdroogt ---------- */
+function ink(){ if (!fine) return; const cv = document.createElement("canvas"); cv.className = "ink"; cv.setAttribute("aria-hidden", "true"); document.body.prepend(cv);
+  const gl = cv.getContext("webgl", { alpha:true, antialias:false, premultipliedAlpha:true }); if (!gl){ cv.remove(); return; }
+  const der = !!gl.getExtension("OES_standard_derivatives");
+  const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
+  const mk = (fs, names) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 vUv;void main(){vUv=a;gl_Position=vec4(a*2.-1.,0.,1.);}")); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, "a"); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw gl.getProgramInfoLog(p); const U = {}; names.forEach(n => U[n] = gl.getUniformLocation(p, n)); return { p, U }; };
+  let P1, P2;
+  try { P1 = mk(`precision highp float;uniform sampler2D uPrev;uniform vec2 uA,uB,uRes;uniform float uR,uOn;varying vec2 vUv;
+void main(){float m=texture2D(uPrev,vUv).r;m=max(0.,m*.982-.004);
+vec2 p=vUv*uRes,ba=uB-uA,pa=p-uA;float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-4),0.,1.);float d=length(pa-ba*h);
+m=max(m,smoothstep(uR,uR*.15,d)*uOn);gl_FragColor=vec4(m,m,m,1.);}`, ["uPrev","uA","uB","uRes","uR","uOn"]);
+    P2 = mk((der ? "#extension GL_OES_standard_derivatives : enable\n#define HAS_DERIV\n" : "") + `precision highp float;uniform sampler2D uMask;uniform vec2 uRes;uniform float uTime;uniform int uPat;varying vec2 vUv;
+${PAT}
+void main(){float m=texture2D(uMask,vUv).r;if(m<.2)discard;
+m+=.05*sin(vUv.x*uRes.x*.045+uTime*1.7)*sin(vUv.y*uRes.y*.05-uTime*1.3);
+float a=smoothstep(.36,.4,m);if(a<=0.)discard;float asp=uRes.x/uRes.y;
+vec3 c=pat(uPat,(vUv-.5)*vec2(asp,1.)*1.25,uTime,asp);gl_FragColor=vec4(c*a,a);}`, ["uMask","uRes","uTime","uPat"]); } catch (e) { console.warn(e); cv.remove(); return; }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0, 1,0, 0,1, 1,0, 1,1, 0,1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  let W = 0, H = 0, mw = 0, mh = 0, fb = [], tx = [], cur = 0;
+  const target = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, mw, mh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return [f, t]; };
+  const size = () => { W = innerWidth; H = innerHeight; const d = Math.min(devicePixelRatio || 1, 1.5); cv.width = Math.round(W * d); cv.height = Math.round(H * d); mw = Math.max(2, Math.round(W / 4)); mh = Math.max(2, Math.round(H / 4));
+    tx.forEach(t => gl.deleteTexture(t)); fb.forEach(f => gl.deleteFramebuffer(f)); const a = target(), b = target(); fb = [a[0], b[0]]; tx = [a[1], b[1]]; };
+  size(); addEventListener("resize", size);
+  const FILL = [1, 5, 6, 2, 4, 3]; const band = document.querySelector(".pat-band"); let pi = Math.floor(Math.random() * FILL.length), pat = band ? +band.dataset.pat : FILL[pi];
+  let mx = 0, my = 0, lx = 0, ly = 0, have = false, last = -1e9, live = false, sp = 0, dead = false;
+  cv.addEventListener("webglcontextlost", e => { e.preventDefault(); dead = true; });
+  addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; mx = e.clientX; my = H - e.clientY; if (!have){ have = true; lx = mx; ly = my; } last = performance.now(); }, { passive:true });
+  const frame = now => { requestAnimationFrame(frame); if (dead || document.hidden) return; const idle = now - last;
+    if (idle > 5200){ if (live){ live = false; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); fb.forEach(f => { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }); if (!band){ pi = (pi + 1) % FILL.length; pat = FILL[pi]; } } return; }
+    live = true; const d = Math.hypot(mx - lx, my - ly); sp += (Math.min(1, d / 60) - sp) * .2;
+    gl.disable(gl.BLEND); gl.useProgram(P1.p); gl.bindFramebuffer(gl.FRAMEBUFFER, fb[1 - cur]); gl.viewport(0, 0, mw, mh); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx[cur]);
+    gl.uniform1i(P1.U.uPrev, 0); gl.uniform2f(P1.U.uA, lx, ly); gl.uniform2f(P1.U.uB, mx, my); gl.uniform2f(P1.U.uRes, W, H); gl.uniform1f(P1.U.uR, 34 + sp * 80); gl.uniform1f(P1.U.uOn, d > .5 ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 6);
+    cur = 1 - cur; lx = mx; ly = my;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(P2.p); gl.bindTexture(gl.TEXTURE_2D, tx[cur]); gl.uniform1i(P2.U.uMask, 0); gl.uniform2f(P2.U.uRes, W, H); gl.uniform1f(P2.U.uTime, now / 1000); gl.uniform1i(P2.U.uPat, pat); gl.drawArrays(gl.TRIANGLES, 0, 6); };
+  requestAnimationFrame(frame); }
+
+/* ---------- 6. de grote paginatitels lopen even vol met een patroon, en weer bij aanwijzen ---------- */
+function titles(scope){ $$(".pj-head h1", scope).forEach(h => { if (h.dataset.wash) return; h.dataset.wash = "1";
+  const probe = document.createElement("canvas").getContext("2d"); if (!("letterSpacing" in probe)) return;
+  setTimeout(() => { if (h.offsetParent === null){ delete h.dataset.wash; return; }
+    const cv = document.createElement("canvas"); cv.className = "pf-cv"; cv.setAttribute("aria-hidden", "true"); h.appendChild(cv);
+    const FILL = [5, 1, 6, 2, 4]; let fi = Math.floor(Math.random() * FILL.length); const st = patCanvas(cv, { pat:FILL[fi] }); if (!st){ cv.remove(); return; }
+    const mask = () => { const r = h.getBoundingClientRect(); if (!r.width) return false; const dpr = Math.min(devicePixelRatio || 1, 2), cs = getComputedStyle(h);
+      const c = document.createElement("canvas"); c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); const x = c.getContext("2d"); x.scale(dpr, dpr);
+      x.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; x.letterSpacing = "0px"; x.textBaseline = "alphabetic"; x.fillStyle = "#000";
+      const tw = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let n, any = false;
+      while ((n = tw.nextNode())){ const t = n.nodeValue; if (!t.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); const q = rg.getBoundingClientRect(); if (!q.width) continue;
+        const m = x.measureText(t); x.fillText(t, q.left - r.left, q.top - r.top + (q.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent); any = true; }
+      if (any) st.setMask(c); return any; };
+    if (!mask()) { cv.remove(); return; }
+    let ro = 0; addEventListener("resize", () => { clearTimeout(ro); ro = setTimeout(mask, 200); });
+    let offT = 0; const on = () => { clearTimeout(offT); st.setPat(FILL[fi]); h.classList.add("wash"); }, off = () => { h.classList.remove("wash"); fi = (fi + 1) % FILL.length; };
+    on(); offT = setTimeout(off, 2400);
+    h.addEventListener("pointerenter", on); h.addEventListener("pointerleave", () => { offT = setTimeout(off, 500); }); }, 1500); }); }
+
+/* ---------- 7. een patroon dat meezweeft boven de regels van een lijst ---------- */
+const PATS = { sterrenstof:0, "my-memory-lane":1, kemari:5, "sticky-bandits":6, merkkit:2, fosje:3 };
+function peek(){ if (!fine) return; let el = null, st = null, x = 0, y = 0, tx = 0, ty = 0, rot = 0, on = false, curA = null;
+  const make = () => { el = document.createElement("div"); el.className = "peek"; el.setAttribute("aria-hidden", "true"); const cv = document.createElement("canvas"); el.appendChild(cv); document.body.appendChild(el); st = patCanvas(cv, { pat:1 }); if (!st){ el.remove(); el = null; return false; } st.vis = true; return true; };
+  document.addEventListener("pointerover", e => { const a = e.target.closest && e.target.closest(".elist a, a.es-row"); if (a === curA) return; curA = a;
+    if (!a){ on = false; if (el) el.classList.remove("on"); return; } if (!el && !make()) return;
+    const m = /\/([a-z-]+)\/?$/.exec(a.getAttribute("href") || ""), k = m && PATS[m[1]]; const idx = [...a.closest("ol,ul,div").querySelectorAll("a")].indexOf(a);
+    st.setPat(k != null ? k : [1, 5, 6, 2, 4, 3][Math.max(0, idx) % 6]); on = true; el.classList.add("on"); });
+  addEventListener("pointermove", e => { tx = e.clientX; ty = e.clientY; if (!on){ x = tx; y = ty; } }, { passive:true });
+  addEventListener("scroll", () => { on = false; curA = null; if (el) el.classList.remove("on"); }, { passive:true });
+  const f = () => { requestAnimationFrame(f); if (!el) return; const dx = tx - x; x += dx * .14; y += (ty - y) * .14; rot += (Math.max(-14, Math.min(14, dx * .25)) - rot) * .12;
+    el.style.transform = `translate(${x}px,${y}px) rotate(${rot}deg)`; }; requestAnimationFrame(f); }
+
+/* ---------- 8. gordijn tussen pagina's (alleen op de echte site; in het voorbeeld wisselen pagina's zonder laden) ---------- */
+function curtain(){ if (TM.SPA) return; const c = document.createElement("div"); c.className = "curtain"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
+  try { sessionStorage.removeItem("tm-cur"); } catch (e) {}
+  setTimeout(() => root.classList.remove("arrive"), 1200);
+  document.addEventListener("click", e => { if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; const a = e.target.closest && e.target.closest("a[href]"); if (!a || a.target || a.hasAttribute("download")) return;
+    let u; try { u = new URL(a.href); } catch (x) { return; } if (u.origin !== location.origin || u.pathname === location.pathname) return;
+    e.preventDefault(); try { sessionStorage.setItem("tm-cur", "1"); } catch (x) {} root.classList.add("leaving"); TM.snd(5); setTimeout(() => { location.href = a.href; }, 430); });
+  addEventListener("pageshow", e => { if (e.persisted) root.classList.remove("leaving", "arrive"); }); }
+
+/* ---------- 9. knoppen trekken naar de cursor; beeld buigt mee met de snelheid van scrollen ---------- */
+function magnet(){ if (!fine) return; let cur = null;
+  addEventListener("pointermove", e => { const b = e.target.closest && e.target.closest(".btn, .top .cta"); if (cur && cur !== b){ cur.style.transform = ""; cur = null; } if (!b) return; cur = b;
+    const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .22}px,${(e.clientY - r.top - r.height / 2) * .3}px)`; }, { passive:true }); }
+function bend(){ let ly = scrollY, v = 0, s = 0, run = false;
+  const f = () => { const y = scrollY; v = y - ly; ly = y; s += (Math.max(-1, Math.min(1, v / 55)) - s) * .12; root.style.setProperty("--sv", s.toFixed(4)); if (Math.abs(s) > .002 || Math.abs(v) > 0) requestAnimationFrame(f); else { run = false; root.style.setProperty("--sv", "0"); } };
+  addEventListener("scroll", () => { if (!run){ run = true; ly = scrollY; requestAnimationFrame(f); } }, { passive:true }); }
+
+function init(scope){ if (reduce) return; split(scope); bands(scope); fills(scope); titles(scope); }
 TM.fx = init;
-if (!reduce){ root.classList.add("fx"); init(document); pen(); }
+if (!reduce){ root.classList.add("fx"); init(document); pen(); ink(); peek(); curtain(); magnet(); bend(); }
