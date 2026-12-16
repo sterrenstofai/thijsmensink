@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .info .sw{transition:opacity .28s,transform .45s var(--ease)}
 .info.out .sw{opacity:0;transform:translateY(10px);transition-duration:.12s}
 
-.foot{display:flex;justify-content:space-between;align-items:center;color:var(--soft)}
+.foot{display:flex;justify-content:flex-end;align-items:center;color:var(--soft)}
 .foot button{color:var(--soft)}.foot button b{font-weight:400;color:var(--head)}
 .hint{display:flex;gap:10px;align-items:center}
 .hint i{width:1px;height:26px;background:var(--soft);display:block;transform-origin:50% 0;animation:hint 1.8s var(--ease) infinite}
