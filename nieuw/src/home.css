@@ -103,3 +103,6 @@ html.gl.fine .cur{display:grid}
   .foot [data-snd]{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
+/* de regel onderaan (index, geluid, kleur) is van de homepage af: keuze van Thijs, 16 dec. De knoppen blijven in de pagina staan zodat de code heel blijft. */
+.wrap .foot,html.gl .wrap .foot{display:none!important}
+@media (max-width:860px){html.gl .info{bottom:26px}}
