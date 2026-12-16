@@ -308,3 +308,32 @@ html.home .end{display:none}
   ::view-transition-old(root),::view-transition-new(root){animation:none}
   html.js .rv,html.js .rvi img{opacity:1;transform:none}html.js .rvi::after{display:none}
 }
+
+/* ---- beweging (fx.js): omslag met patroon, letters met patroon, koppen per letter, de pen, overgang tussen pagina's ---- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out .3s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:vt-in .45s cubic-bezier(0,0,.2,1) both}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0}}
+.pat-band{display:block;margin-top:clamp(84px,11vh,120px);height:clamp(190px,40vh,440px);border-radius:12px;overflow:hidden;background:var(--pb,var(--line));position:relative}
+.pat-band canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:12px}
+.pat-wrap+.page-head{padding-top:clamp(28px,4vw,56px)}
+[data-patfill]{position:relative}
+.pf-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .4s}
+.pf-on{color:transparent!important;cursor:pointer}
+.pf-on .pf-cv{opacity:1}
+html.fx .split>span{animation:none!important;display:inline}
+.split .w{display:inline-block;white-space:nowrap;overflow:hidden;vertical-align:top;padding:.12em .06em .2em;margin:-.12em -.06em -.2em}
+.split .c{display:inline-block;transform:translateY(118%) rotate(7deg);transform-origin:0 100%;animation:charin .95s var(--ease) both;animation-delay:calc(var(--i)*24ms + 60ms)}
+@keyframes charin{to{transform:none}}
+.pen{position:fixed;z-index:60;left:0;top:0;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--fill);pointer-events:none;opacity:0;transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),background .25s,box-shadow .25s,opacity .25s}
+.pen.on{opacity:1}
+.pen.over{width:46px;height:46px;margin:-23px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--fill)}
+.pen.down{width:30px;height:30px;margin:-15px}
+@media (hover:hover) and (pointer:fine){html.fx body::after{content:"";position:fixed;inset:0;z-index:55;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}}
+@media (max-width:860px){.pat-band{margin-top:78px;height:clamp(170px,30vh,300px)}}
+/* 404 */
+.nf{min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px);display:flex;flex-direction:column;justify-content:center;padding-top:90px}
+.nf h1{font-size:clamp(150px,38vw,640px);line-height:.78;letter-spacing:-.07em;margin-left:-.05em;padding-bottom:.08em}
+.nf p{font-size:clamp(26px,4vw,64px);letter-spacing:-.04em;line-height:1;color:var(--head);font-weight:500;margin-top:.5em}
+.nf a{display:inline-block;margin-top:clamp(24px,3vw,44px);border-bottom:1px solid currentColor;color:var(--head)}

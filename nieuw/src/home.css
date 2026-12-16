@@ -76,6 +76,8 @@ html.gl .ix{display:block;position:fixed;inset:0;z-index:4;pointer-events:none}
 html.ixon .ix{pointer-events:auto}html.ixon .ix button{opacity:1;transition:opacity .5s .35s}
 html.gl .claim,html.gl .info,.hint{transition:opacity .45s var(--ease)}
 html.ixon .claim,html.ixon .info,html.ixon .hint{opacity:0;pointer-events:none}
+html.opening .claim,html.opening .info,html.opening .foot,html.opening .top{opacity:0;pointer-events:none;transition:opacity .3s}
+html.opening canvas#gl{-webkit-mask-image:none!important;mask-image:none!important;z-index:8}
 html.ixon canvas#gl{pointer-events:none}
 .ixb{display:none}html.gl .ixb{display:inline}
 .foot .r{display:flex;gap:22px}
@@ -98,5 +100,6 @@ html.gl.fine .cur{display:grid}
   html.gl .foot{left:18px;right:18px;bottom:18px}
   .ix button span{font-size:.78rem}
   .hint{display:none!important}
+  .foot [data-snd]{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}

@@ -104,7 +104,7 @@ function shots(scope){ const mb = scope.querySelector("#mb"); if (!mb) return;
 }
 
 const done = new WeakSet();
-function init(scope){ if (done.has(scope)) return; done.add(scope); reveal(scope); counts(scope); videos(scope); misc(scope); shots(scope); }
+function init(scope){ if (TM.fx) TM.fx(scope); if (done.has(scope)) return; done.add(scope); reveal(scope); counts(scope); videos(scope); misc(scope); shots(scope); }
 TM.init = init;
 
 if (!TM.SPA){ init(document); return; }

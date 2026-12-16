@@ -70,10 +70,11 @@ def header(route):
 
 
 FOOTER = '''<footer class="end"><div class="end-in">
-  <p class="end-motto">Kan niet,<br>bestaat niet!</p>
+  <p class="end-motto" data-patfill>Kan niet,<br>bestaat niet!</p>
   <div class="end-row">
     <nav aria-label="Voet">''' + "".join(f'<a href="/{h}">{t}</a>' for h, t in NAV) + '''<a href="/contact">contact</a></nav>
     <a href="mailto:info@thijsmensink.nl">info@thijsmensink.nl</a>
+    <button type="button" data-snd aria-pressed="false">geluid</button>
     <button type="button" data-pal aria-label="Volgende kleur">kleur</button>
   </div>
 </div></footer>'''
@@ -141,8 +142,16 @@ def view(route):
         m = v.select_one("#mb"); m.clear(); m.append(BeautifulSoup(tiles, "html.parser"))
         m.insert_after(BeautifulSoup(LIGHTBOX, "html.parser"))
     out = v.decode_contents()
+    if route in BANDS:
+        out = f'<div class="shell pat-wrap"><div class="pat-band" data-pat="{BANDS[route][0]}" style="--pb:{BANDS[route][1]}"></div></div>' + out
     out = re.sub(r'''(["'(=]\s*)(img|video)/''', r"\1{{A}}\2/", out)
     return meta, out
+
+
+# De cases die op de homepage een patroon hebben, krijgen dat patroon als omslag (nummer van het patroon, kleur als er geen WebGL is).
+BANDS = {"/projecten/sterrenstof": (0, "#000000"), "/projecten/my-memory-lane": (1, "#121848"), "/projecten/kemari": (5, "#6e28ff"), "/projecten/sticky-bandits": (6, "#101246")}
+
+NOT_FOUND = '<section class="shell nf"><h1 data-patfill>404</h1><p>Kan niet, bestaat niet!</p><p style="font-size:1rem;letter-spacing:0;font-weight:400"><a href="/">terug naar het werk</a></p></section>'
 
 
 def home_body():
@@ -184,14 +193,18 @@ def build_site():
     (DIST / "assets").mkdir(parents=True)
     (DIST / "assets/site.css").write_text(css("/"))
     (DIST / "assets/site.js").write_text((SRC / "legacy-sal.js").read_text() + "\n" + (SRC / "site.js").read_text())
-    (DIST / "assets/home.js").write_text(re.sub(r'url:"(/projecten/[a-z-]+)"', r'url:"\1/"', (SRC / "home.js").read_text()))
+    (DIST / "assets/fx.js").write_text((SRC / "fx.bundle.js").read_text())
+    (DIST / "assets/home.js").write_text(re.sub(r'url:"(/projecten/[a-z-]+)"', r'url:"\1/"', (SRC / "home.bundle.js").read_text()))
     copy_assets(DIST, True)
     for f in ("robots.txt", "sitemap.xml"):
         shutil.copy2(ROOT / f, DIST / f)
-    (DIST / "_redirects").write_text("/*  /index.html  200\n")
+    # Geen vangnet meer naar de homepage: een adres dat niet bestaat krijgt de eigen 404-pagina (404.html).
     pal = PAL_JS % (json.dumps(PALS, ensure_ascii=False, separators=(",", ":")), "/", "false")
-    for r in routes():
-        meta, body = view(r)
+    for r in routes() + ["/404"]:
+        if r == "/404":
+            meta, body = dict(title="404 · Thijs Mensink", tags=['<meta name="robots" content="noindex">']), NOT_FOUND
+        else:
+            meta, body = view(r)
         home = r == "/"
         main = home_body() if home else f'<main class="pg" id="app">{body.replace("{{A}}", "/")}</main>'
         page = f'''<!doctype html>
@@ -212,14 +225,14 @@ def build_site():
 {header(r)}
 {main}
 {FOOTER}
-<script src="/assets/site.js" defer></script>{'<script src="/assets/home.js" defer></script>' if home else ''}
+<script src="/assets/fx.js" defer></script><script src="/assets/site.js" defer></script>{'<script src="/assets/home.js" defer></script>' if home else ''}
 </body>
 </html>
 '''
         # Netlify stuurt /over door naar /over/. Interne links wijzen daarom direct naar de versie met schuine streep:
         # zonder omweg, en de paginawissel blijft vloeiend.
         page = re.sub(r'(<a\b[^>]*?href=")(?:https://thijsmensink\.nl)?(/[a-z0-9/-]*[a-z0-9])(")', r'\1\2/\3', page)
-        out = DIST / r.strip("/") / "index.html"
+        out = DIST / "404.html" if r == "/404" else DIST / r.strip("/") / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page)
     print("dist:", len(routes()), "pagina's")
@@ -254,7 +267,10 @@ def build_preview():
 {(SRC / "legacy-sal.js").read_text()}
 </script>
 <script>
-{(SRC / "home.js").read_text()}
+{(SRC / "fx.bundle.js").read_text()}
+</script>
+<script>
+{(SRC / "home.bundle.js").read_text()}
 </script>
 <script>
 {(SRC / "site.js").read_text()}

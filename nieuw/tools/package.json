@@ -1,0 +1,11 @@
+{
+ "name": "thijsmensink-tools",
+ "private": true,
+ "scripts": {
+  "build": "NODE_PATH=./node_modules esbuild ../src/home.js --bundle --minify --format=iife --target=es2019 --outfile=../src/home.bundle.js && NODE_PATH=./node_modules esbuild ../src/fx.js --bundle --minify --format=iife --target=es2019 --outfile=../src/fx.bundle.js"
+ },
+ "devDependencies": {
+  "esbuild": "0.25.10",
+  "three": "0.180.0"
+ }
+}
