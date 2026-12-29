@@ -1,0 +1,44 @@
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concept: homepage met echte beelden</title>
+<style>
+@font-face{font-family:"Neue Montreal";src:url("../../fonts/NeueMontreal-Regular.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"Neue Montreal";src:url("../../fonts/NeueMontreal-Medium.woff2") format("woff2");font-weight:500}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font-family:"Neue Montreal",system-ui,sans-serif;overflow:hidden;--g:clamp(18px,2.8vw,40px)}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+header{position:absolute;z-index:5;left:0;right:0;top:0;padding:26px var(--g);display:flex;justify-content:space-between;align-items:center}
+header b{font-weight:500;font-size:20px;letter-spacing:-.03em}nav{display:flex;gap:22px}
+/* A: het rad met echte beelden */
+.a{background:#f3f1ec;color:#1b1a18;height:100%;position:relative}
+.a h1{position:absolute;left:var(--g);bottom:var(--g);font-weight:500;font-size:clamp(34px,5.2vw,84px);line-height:.92;letter-spacing:-.055em;max-width:8.5em;z-index:4}
+.rad{position:absolute;right:11vw;top:50%;width:min(46vw,760px);aspect-ratio:16/10;perspective:1500px;transform:translateY(-50%)}
+.rad i{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-9deg)}
+.rad figure{position:absolute;inset:0;border-radius:10px;overflow:hidden;backface-visibility:hidden;box-shadow:0 40px 80px -30px #0007;background:#ddd}
+.rad img{width:100%;height:100%;object-fit:cover;display:block}
+.a .cap{position:absolute;right:var(--g);bottom:var(--g);text-align:right;z-index:4}.a .cap b{display:block;font-weight:500;font-size:30px;letter-spacing:-.04em;margin-top:6px}
+/* B: een werk, schermvullend */
+.b{background:#0a0c0e;color:#fff;height:100%;position:relative}
+.b .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.b::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a0c0e99,#0a0c0e00 24%,#0a0c0e00 46%,#0a0c0ee6)}
+.b .tx{position:absolute;z-index:3;left:var(--g);bottom:var(--g);right:var(--g)}
+.b .hi{position:absolute;z-index:3;left:var(--g);top:96px;font-size:clamp(18px,1.7vw,26px);letter-spacing:-.03em;line-height:1.1;max-width:13em}
+.b h2{font-weight:500;font-size:clamp(64px,15.5vw,300px);line-height:.8;letter-spacing:-.065em;margin-left:-.04em}
+.b .tx p{margin-top:14px;font-size:clamp(17px,1.7vw,28px);letter-spacing:-.03em;max-width:24em}
+.b .lijst{position:absolute;z-index:4;right:var(--g);bottom:var(--g);display:flex;gap:8px;align-items:flex-end}
+.b .lijst span{display:block;width:74px;aspect-ratio:4/5;border-radius:6px;overflow:hidden;opacity:.55;background:#222;border:1px solid #fff3}
+.b .lijst span.on{opacity:1;width:92px;border-color:#fff}.b .lijst img{width:100%;height:100%;object-fit:cover;display:block}
+.b .nr{position:absolute;z-index:4;right:var(--g);top:96px;text-align:right}
+@media (max-width:700px){nav{display:none}
+ .a h1{top:86px;bottom:auto;font-size:40px}.rad{right:auto;left:50%;top:56%;width:74vw;aspect-ratio:4/5;transform:translate(-50%,-50%)}.rad i{transform:rotateY(8deg)}.a .cap{left:var(--g);text-align:left}
+ .b .hi{top:84px}.b .nr{display:none}.b .tx{bottom:150px}.b .lijst{left:var(--g);right:auto;overflow:hidden}.b .lijst span{width:54px}.b .lijst span.on{width:66px}}
+</style>
+<body><script>
+const v=new URLSearchParams(location.search).get("v")||"a", I="../../img/", m=innerWidth<700;
+const W=[["Sterrenstof™","sterrenstof.jpg"],["My Memory Lane","my-memory-lane-film.jpg"],["Merkkit","merkkit.jpg"],["Fosje","fosje.jpg"],["Kemari®","kemari.jpg"],["Sticky Bandits","sticky-bandits-film.jpg"],["Redder","redder/nacht.jpg"]];
+const head=`<header><b>ThysMensink</b><nav class="mono"><span>werk</span><span>lab</span><span>essays</span><span>over</span><span>spreker</span><span>boek</span><span>inspiratie</span><span>contact</span></nav></header>`;
+if(v==="a"){ const R=m?innerWidth*.9:Math.min(innerWidth*.46,760)*.86, cur=4;
+  document.body.innerHTML=`<div class="a">${head}<h1>Hi, ik ben Thijs. Ik help bedrijven voorop te lopen.</h1><div class="rad"><i>`+W.map((w,i)=>{const d=(i-cur)*40; return Math.abs(d)>90?"":`<figure style="transform:${m?"rotateY":"rotateX"}(${m?d:-d}deg) translateZ(${R}px);filter:brightness(${1-Math.abs(d)/160})"><img src="${I+w[1]}"></figure>`}).join("")+`</i></div><div class="cap"><span class="mono">05 / 09 · 2020</span><b>${W[cur][0]}</b></div></div>`;
+  document.querySelector(".rad i").style.transform+=` translateZ(${-R}px)`;
+} else { const cur=5;
+  document.body.innerHTML=`<div class="b"><img class="bg" src="${I+W[cur][1]}">${head}<p class="hi">Hi, ik ben Thijs. Ik help bedrijven voorop te lopen.</p><p class="nr mono">06 / 09 · 2017</p><div class="tx"><h2>${W[cur][0].replace("Sticky Bandits","Sticky<br>Bandits")}</h2><p>Mijn eerste bureau. Vanuit Twente hielpen we internationale merken digitaal worden.</p></div><div class="lijst">`+W.map((w,i)=>`<span class="${i===cur?"on":""}"><img src="${I+w[1]}"></span>`).join("")+`</div></div>`; }
+</script></body></html>
