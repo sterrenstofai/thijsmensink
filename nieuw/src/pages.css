@@ -363,7 +363,7 @@ body:has(main:not([hidden]) .labroom){--paper:#0a0c0e;--txt:#c9c6c0;--head:#fff;
 .labroom{--paper:#0a0c0e;--txt:#c9c6c0;--head:#fff;--soft:#8d8a84;--line:#28272b;--fill:#ff5216;--o:#ff5216;background:#0a0c0e;color:var(--txt)}
 .lab-hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#050607;color:#fff}
 body:has(main:not([hidden]) .labroom){overflow-x:clip}
-.lab-hero,.lab-rail{width:100vw;margin-left:calc(50% - 50vw)}
+.lab-hero,.lab-rail,.lab-licht{width:100vw;margin-left:calc(50% - 50vw)}
 .lab-hero-tx{padding-left:var(--g);padding-right:var(--g)}
 .lab-klok{font-weight:400;color:#fff;font-variant-numeric:tabular-nums;margin-left:.6em}
 .lab-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -398,6 +398,14 @@ body:has(main:not([hidden]) .labroom){overflow-x:clip}
 .pg .lab-idee-b p{margin:0;font-size:.95rem;line-height:1.35}.pg .lab-idee-b .lab-idee-h{font-size:1.3rem;line-height:1.12;letter-spacing:-.035em;color:#fff}
 .pg .lab-idee-b p+p{margin-top:10px}
 .pg .lab-idee-b .lab-idee-wie{display:flex;align-items:center;gap:10px;margin-top:16px;color:#fff}.lab-idee-wie img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.lab-licht{position:relative;height:100svh;min-height:520px;overflow:hidden;background:#050607;color:#fff}
+.lab-licht img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 50%}
+.lab-licht::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a0c0e,#0a0c0e00 18%,#0a0c0e00 45%,#0a0c0ee6 88%,#0a0c0e)}
+.lab-licht-tx{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:0 var(--g) clamp(34px,6vw,90px);display:grid;gap:clamp(8px,1vw,16px)}
+.lab-licht-tx .lbl{color:#ff5216}
+.pg .lab-licht-h{font-size:clamp(46px,9.4vw,180px);line-height:.84;letter-spacing:-.06em;font-weight:500;color:#fff;margin:0 0 0 -.04em;max-width:9em}
+.pg .lab-licht-tx p{margin:0;font-size:clamp(18px,1.9vw,32px);line-height:1.15;letter-spacing:-.025em;color:#fff;max-width:22em}
+@media (max-width:860px){.lab-licht{height:86svh}.lab-licht img{object-position:44% 50%}}
 .lab2{padding-bottom:clamp(40px,6vw,90px)}
 .lab-k,.lab-next{margin-top:clamp(72px,10vw,150px);margin-bottom:clamp(16px,2vw,28px)}
 .inv{position:relative}
