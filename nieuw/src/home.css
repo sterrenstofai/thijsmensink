@@ -106,3 +106,33 @@ html.gl.fine .cur{display:grid}
 /* de regel onderaan (index, geluid, kleur) is van de homepage af: keuze van Thijs, 16 dec. De knoppen blijven in de pagina staan zodat de code heel blijft. */
 .wrap .foot,html.gl .wrap .foot{display:none!important}
 @media (max-width:860px){html.gl .info{bottom:26px}}
+
+/* ---- homepage met film (home-film.js): één werk schermvullend ---- */
+.hf,.hf-nr,.hf-tx,.hf-lijst{display:none}
+.wrap .hf-hi{font-weight:500;color:var(--head);letter-spacing:-.05em;line-height:.92;font-size:clamp(44px,6.4vw,108px)}
+html.film,html.film body{overflow:hidden;overscroll-behavior:none}
+html.film{--g:clamp(18px,2.8vw,40px);--head:#fff!important;--txt:#fff!important;--soft:#ffffffb8!important;--paper:#0a0c0e!important;--line:#ffffff33!important}
+html.film.licht{--head:#16181a!important;--txt:#16181a!important;--soft:#16181ab8!important;--paper:#f4f1ea!important;--line:#16181a33!important}
+html.film .hf{display:block;position:fixed;inset:0;z-index:1;overflow:hidden;background:#0a0c0e;cursor:pointer;touch-action:none}
+.hf figure{position:absolute;inset:0;clip-path:inset(100% 0 0 0);transition:clip-path .9s cubic-bezier(.7,0,.2,1);z-index:1}
+.hf figure.on{clip-path:inset(0);z-index:2}.hf figure.uit{clip-path:inset(0);z-index:1}
+.hf video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--op,50%) 50%;transform:scale(1.08);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.hf figure.on video{transform:none}
+.hf::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(#0a0c0e99,#0a0c0e00 24%,#0a0c0e00 46%,#0a0c0ee6);transition:opacity .7s}
+html.film.licht .hf::after{opacity:0}
+html.film .wrap{position:fixed;inset:0;z-index:2;padding:0;max-width:none;pointer-events:none}
+html.film .list{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+html.film .wrap .hf-hi{position:absolute;left:max(var(--g),env(safe-area-inset-left,0px));top:calc(92px + env(safe-area-inset-top,0px));font-weight:400;font-size:clamp(18px,1.7vw,26px);letter-spacing:-.03em;line-height:1.1;max-width:13em;transition:color .7s}
+html.film .hf-nr{display:block;position:absolute;right:max(var(--g),env(safe-area-inset-right,0px));top:calc(96px + env(safe-area-inset-top,0px));color:var(--head);transition:color .7s}
+html.film .hf-tx{display:block;position:absolute;left:max(var(--g),env(safe-area-inset-left,0px));right:max(var(--g),env(safe-area-inset-right,0px));bottom:calc(var(--g) + env(safe-area-inset-bottom,0px));color:var(--head);transition:color .7s}
+.hf-tx h2{font-weight:500;font-size:clamp(60px,14.5vw,290px);line-height:.8;letter-spacing:-.065em;margin-left:-.04em;overflow:hidden;padding:.06em .04em .1em;margin-bottom:-.06em}
+.hf-tx h2 a{display:inline-block;pointer-events:auto}
+.hf-tx h2 span{display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .4s}.hf-tx h2.weg span{transform:translateY(105%);opacity:0;transition:none}
+.hf-tx p{margin-top:14px;font-size:clamp(17px,1.7vw,28px);letter-spacing:-.03em;line-height:1.15;max-width:22em;transition:opacity .5s .2s}.hf-tx p.weg{opacity:0;transition:none}.hf-tx p:empty{display:none}
+html.film .hf-lijst{display:flex;position:fixed;z-index:3;right:max(var(--g),env(safe-area-inset-right,0px));bottom:calc(var(--g) + env(safe-area-inset-bottom,0px));gap:8px;align-items:flex-end}
+.hf-lijst button{display:block;width:74px;aspect-ratio:4/5;padding:0;border-radius:6px;overflow:hidden;opacity:.55;background:#222 center/cover;border:1px solid #fff3;cursor:pointer;transition:width .4s,opacity .4s,border-color .4s}
+.hf-lijst button.on{opacity:1;width:96px;border-color:#fff}.hf-lijst button:hover{opacity:1}
+html.film.licht .hf-lijst button{border-color:#16181a33}html.film.licht .hf-lijst button.on{border-color:#16181a}
+html.film .top nav a,html.film .top .cta,html.film .brand .wm,html.film .menu-b{transition:color .7s}
+@media (max-width:860px){html.film .hf-nr{display:none}html.film .wrap .hf-hi{top:calc(78px + env(safe-area-inset-top,0px))}html.film .hf-tx{bottom:calc(var(--g) + 96px + env(safe-area-inset-bottom,0px))}html.film .hf-lijst{left:max(var(--g),env(safe-area-inset-left,0px));right:auto}.hf-lijst button{width:46px}.hf-lijst button.on{width:60px}}
+@media (prefers-reduced-motion:reduce){.hf figure,.hf video,.hf-tx h2 span{transition:none}}

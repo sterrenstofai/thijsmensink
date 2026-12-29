@@ -164,12 +164,9 @@ BANDS = {"/projecten/sterrenstof": (0, "#000000"), "/projecten/my-memory-lane": 
 NOT_FOUND = '<section class="shell nf"><h1 data-patfill>404</h1><p>Kan niet, bestaat niet!</p><p style="font-size:1rem;letter-spacing:0;font-weight:400"><a href="/">terug naar het werk</a></p></section>'
 
 
-def home_body():
-    b = (SRC / "home-body.html").read_text()
-    b = b[b.index('<canvas id="gl"'):]
-    b = b.replace('id="theme" aria-label="Volgende kleur">kleur</button>', 'data-pal aria-label="Volgende kleur">kleur</button>')
-    assert "data-pal" in b
-    return b
+def home_body(A="/"):
+    # De homepage met film (29 dec 2026). De vorige, het rad in Three.js, staat nog in home-body.html, home.js en home.bundle.js.
+    return (SRC / "home-film-body.html").read_text().replace("{{A}}", A)
 
 
 def css(A, inline_fonts=False):
@@ -204,7 +201,7 @@ def build_site():
     (DIST / "assets/site.css").write_text(css("/"))
     (DIST / "assets/site.js").write_text((SRC / "legacy-sal.js").read_text() + "\n" + (SRC / "site.js").read_text())
     (DIST / "assets/fx.js").write_text((SRC / "fx.bundle.js").read_text())
-    (DIST / "assets/home.js").write_text(re.sub(r'url:"(/projecten/[a-z-]+)"', r'url:"\1/"', (SRC / "home.bundle.js").read_text()))
+    (DIST / "assets/home.js").write_text((SRC / "home-film.js").read_text())
     copy_assets(DIST, True)
     for f in ("robots.txt", "sitemap.xml"):
         shutil.copy2(ROOT / f, DIST / f)
@@ -258,7 +255,7 @@ def build_preview():
     for r in routes():
         meta, body = view(r)
         if r == "/":
-            views.append(f'<div data-r="/" data-title="{esc(meta["title"])}">{home_body()}</div>')
+            views.append(f'<div data-r="/" data-title="{esc(meta["title"])}">{home_body("")}</div>')
         else:
             views.append(f'<main class="pg" data-r="{r}" data-title="{esc(meta["title"])}" hidden>{body.replace("{{A}}", "")}</main>')
     c = css("", True).replace("--line:#2a2826;--fill:#e8493d}", "--line:#2a2826;--fill:#e8493d;color-scheme:dark}")
@@ -280,7 +277,7 @@ def build_preview():
 {(SRC / "fx.bundle.js").read_text()}
 </script>
 <script>
-{(SRC / "home.bundle.js").read_text()}
+{(SRC / "home-film.js").read_text()}
 </script>
 <script>
 {(SRC / "site.js").read_text()}
