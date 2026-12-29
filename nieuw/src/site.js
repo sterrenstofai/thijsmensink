@@ -178,6 +178,8 @@ function labfilm(scope){ const hero = scope.querySelector(".lab-hero"); if (!her
   const v = hero.querySelector(".lab-film"), play = hero.querySelector(".lab-play"), stop = hero.querySelector(".lab-stop");
   const lus = () => { hero.classList.remove("kijk"); stop.hidden = true; v.pause(); v.src = v.dataset.src; v.loop = true; v.muted = true; v.controls = false; if (!reduce) v.play().catch(() => {}); };
   const kijk = () => { hero.classList.add("kijk"); stop.hidden = false; hero.scrollIntoView({ block:"start" }); v.loop = false; v.src = v.dataset.vol; v.muted = false; v.controls = true; v.play().catch(() => {}); };
+  /* staat de film met geluid er (nog) niet, dan geen knop */
+  fetch(v.dataset.vol, { method:"HEAD" }).then(r => { if (!r.ok || !/video/.test(r.headers.get("content-type") || "")) play.hidden = true; }).catch(() => { play.hidden = true; });
   play.addEventListener("click", kijk); stop.addEventListener("click", lus); v.addEventListener("ended", () => { if (hero.classList.contains("kijk")) lus(); });
   addEventListener("keydown", e => { if (e.key === "Escape" && hero.classList.contains("kijk")) lus(); });
   if (!reduce){ v.src = v.dataset.src; v.play().catch(() => {}); }
