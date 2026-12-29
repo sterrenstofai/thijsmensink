@@ -155,6 +155,11 @@ function proef(scope){ scope.querySelectorAll('[data-proef="drijf"]').forEach(st
 
 /* lab: de film van Redder. Stil in een lus; met geluid als iemand daarom vraagt. Ook de tekenfilm in de strook laadt pas in beeld. */
 function labfilm(scope){ const hero = scope.querySelector(".lab-hero"); if (!hero || hero.dataset.on) return; hero.dataset.on = "1";
+  /* het idee: op een breed scherm staat het kaartje open tot iemand het sluit */
+  const idee = scope.querySelector(".lab-idee"); if (idee){ let dicht = false; try { dicht = sessionStorage.getItem("lab-idee") === "0"; } catch (e) {}
+    if (!dicht && matchMedia("(min-width:861px)").matches) setTimeout(() => { idee.open = true; }, 1400);
+    idee.addEventListener("toggle", () => { try { sessionStorage.setItem("lab-idee", idee.open ? "1" : "0"); } catch (e) {} });
+    addEventListener("keydown", e => { if (e.key === "Escape" && idee.open) idee.open = false; }); }
   /* teller: hoe lang het experiment loopt */
   const klok = hero.querySelector(".lab-klok"); if (klok){ const t0 = Date.parse(klok.dataset.sinds), p2 = n => String(n).padStart(2, "0");
     const tik = () => { if (!klok.isConnected) return clearInterval(iv); let s = Math.max(0, Math.floor((Date.now() - t0) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400;
