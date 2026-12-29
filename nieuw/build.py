@@ -124,6 +124,10 @@ def view(route):
             meta["tags"].append(str(t))
     if route == "/":
         return meta, None
+    if route == "/lab":
+        # Het lab is sinds 29 dec het echte lab (uitvindingen). De vijf tools van de oude labpagina staan nu bij essays.
+        meta["tags"] = [re.sub(r'content="Het lab van Thijs Mensink:[^"]*"', f'content="{LAB_DESC}"', t) for t in meta["tags"]]
+        return meta, (SRC / "lab-body.html").read_text()
     v = page.select_one("main#app .view")
     for el in v.find_all(True):
         cls = [c for c in el.get("class", []) if c != "in"]
@@ -141,12 +145,18 @@ def view(route):
         f = v.select_one(".mb-filters"); f.clear(); f.append(BeautifulSoup(filt, "html.parser"))
         m = v.select_one("#mb"); m.clear(); m.append(BeautifulSoup(tiles, "html.parser"))
         m.insert_after(BeautifulSoup(LIGHTBOX, "html.parser"))
+    if route == "/essays":
+        lab = BeautifulSoup((ROOT / "lab/index.html").read_text(), "html.parser")
+        tools = '<div class="lbl rv">.tools</div>' + str(lab.select_one(".lab-tot")) + str(lab.select_one(".lab-list")).replace("exp. ", "tool ") + '<div style="height:clamp(64px,8vw,120px)"></div>'
+        v.select_one(".cross").insert_before(BeautifulSoup(tools, "html.parser"))
     out = v.decode_contents()
     if route in BANDS:
         out = f'<div class="shell pat-wrap"><div class="pat-band" data-pat="{BANDS[route][0]}" style="--pb:{BANDS[route][1]}"></div></div>' + out
     out = re.sub(r'''(["'(=]\s*)(img|video)/''', r"\1{{A}}\2/", out)
     return meta, out
 
+
+LAB_DESC = "Lab van Thijs Mensink. Uitvindingen die theoretisch kunnen en praktisch mogen. Van kleding tot vervoer tot energie."
 
 # De cases die op de homepage een patroon hebben, krijgen dat patroon als omslag (nummer van het patroon, kleur als er geen WebGL is).
 BANDS = {"/projecten/sterrenstof": (0, "#000000"), "/projecten/my-memory-lane": (1, "#121848"), "/projecten/kemari": (5, "#6e28ff"), "/projecten/sticky-bandits": (6, "#101246")}

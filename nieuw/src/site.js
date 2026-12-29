@@ -104,7 +104,67 @@ function shots(scope){ const mb = scope.querySelector("#mb"); if (!mb) return;
 }
 
 const done = new WeakSet();
-function init(scope){ if (TM.fx) TM.fx(scope); if (done.has(scope)) return; done.add(scope); reveal(scope); counts(scope); videos(scope); misc(scope); shots(scope); }
+
+/* lab, proef 01: een frame van lichte lijnen dat blijft drijven. Indrukken duwt het onder, loslaten en het komt terug. Een schets in code, geen model van de echte fiets. */
+function proef(scope){ scope.querySelectorAll('[data-proef="drijf"]').forEach(st => { if (st.dataset.on) return; st.dataset.on = "1";
+  const cv = st.querySelector("canvas"), g = cv.getContext("2d"); if (!g) return; const out = st.querySelector('[data-n="duw"]');
+  let W = 0, H = 0, D = 1, vis = true, n = 0, deep = false;
+  const b = { y:0, vy:0, a:0, va:0 }, P = { on:false, x:0 }, rip = [];
+  const fit = () => { const r = st.getBoundingClientRect(); D = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = Math.round(W * D); cv.height = Math.round(H * D); };
+  const wave = (x, t) => { let y = 7 * Math.sin(x * .011 + t * 1.1) + 4 * Math.sin(x * .027 - t * 1.7);
+    for (const r of rip){ const age = t - r.t, d = Math.abs(x - r.x) - age * 260; if (age < 3) y += r.f * 26 * Math.exp(-age * 1.5) * Math.exp(-d * d / 9000) * Math.cos(d * .05); } return y; };
+  /* de fiets als lijntekening, naar blad 1 (lage instap): maten in millimeters, achteras op 0,0 */
+  const frame = (L, h, lit) => { const k = L / 1938, X = x => (x - 620) * k, Y = y => (y + 330) * k; g.lineWidth = Math.max(1.2, L / 520);
+    g.strokeStyle = "#efece5"; g.shadowBlur = 0; g.beginPath();
+    g.moveTo(X(345), Y(0)); g.arc(X(0), Y(0), 345 * k, 0, 6.2832); g.moveTo(X(1580), Y(0)); g.arc(X(1235), Y(0), 345 * k, 0, 6.2832);
+    g.moveTo(X(0), Y(0)); g.lineTo(X(430), Y(-60)); g.moveTo(X(1235), Y(0)); g.lineTo(X(1010), Y(-430)); g.lineTo(X(820), Y(-770)); g.moveTo(X(730), Y(-790)); g.lineTo(X(880), Y(-760));
+    g.moveTo(X(150), Y(-610)); g.lineTo(X(150), Y(-470)); g.stroke();
+    g.strokeStyle = "#ff5216"; g.lineWidth = Math.max(4, L / 110); g.beginPath(); g.moveTo(X(120), Y(-640)); g.lineTo(X(360), Y(-628)); g.stroke();
+    /* vijf lijnen van licht in het frame */
+    g.lineWidth = Math.max(1.6, L / 330); if (lit){ g.shadowColor = "#ff5216"; g.shadowBlur = 16; }
+    for (let i = 0; i < 5; i++){ const o = (i - 2) * 26; g.beginPath(); g.moveTo(X(170), Y(-520 + o)); g.bezierCurveTo(X(330), Y(-500 + o), X(380), Y(-120 + o), X(620), Y(-120 + o)); g.bezierCurveTo(X(860), Y(-120 + o), X(860), Y(-470 + o), X(1000), Y(-500 + o)); g.stroke(); }
+    g.shadowBlur = 0; };
+  let last = 0;
+  const draw = now => { const t = now / 1000, dt = Math.min(.033, last ? t - last : .016); last = t;
+    const wl = H * .5, cx = W / 2, L = Math.min(W * .62, 700), h = L * .2, rest = -h * .1;
+    if (!reduce){ const sub = b.y - rest + wave(cx, t) * -.6; let F = -46 * sub - 5.2 * b.vy, T = -30 * b.a - 4.5 * b.va;
+      if (P.on){ F += 46 * h * 1.35; T += 22 * Math.max(-1, Math.min(1, (P.x - cx) / (L / 2))) * .5; }
+      b.vy += F * dt; b.y += b.vy * dt; b.va += T * dt; b.a += b.va * dt;
+      if (P.on && b.y > h * .55 && !deep){ deep = true; } }
+    while (rip.length && t - rip[0].t > 3) rip.shift();
+    g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = "round";
+    const path = () => { g.beginPath(); g.moveTo(0, wl + wave(0, t)); for (let x = 12; x <= W + 12; x += 12) g.lineTo(x, wl + wave(x, t)); };
+    const body = (alpha, lit) => { g.save(); g.translate(cx, wl + b.y); g.rotate(b.a); g.globalAlpha = alpha; frame(L, h, lit); g.restore(); };
+    /* boven water: helder */
+    g.save(); path(); g.lineTo(W, 0); g.lineTo(0, 0); g.closePath(); g.clip(); body(1, false); g.restore();
+    /* onder water: gedimd */
+    g.save(); path(); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.clip(); body(.75, true);
+    for (let i = 1; i < 16; i++){ const dy = i * i * 1.6 + i * 8; if (wl + dy > H) break; g.globalAlpha = .22 * Math.exp(-i * .16); g.strokeStyle = "#ff5216"; g.lineWidth = 1; g.beginPath();
+      for (let x = 0; x <= W + 12; x += 12){ const y = wl + dy + wave(x + i * 40, t + i * .3) * (1 - i / 22); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+    g.restore();
+    g.globalAlpha = .9; g.strokeStyle = "#ff5216"; g.lineWidth = 1.5; path(); g.stroke(); g.globalAlpha = 1; };
+  const loop = now => { requestAnimationFrame(loop); if (!vis || document.hidden || st.offsetParent === null) return; if (!W) fit(); draw(now); };
+  const press = e => { P.on = true; P.x = e.clientX - st.getBoundingClientRect().left; st.classList.add("down"); rip.push({ x:P.x, t:performance.now() / 1000, f:.5 }); };
+  const release = () => { if (!P.on) return; P.on = false; st.classList.remove("down"); rip.push({ x:W / 2, t:performance.now() / 1000, f:1 }); if (deep){ deep = false; n++; if (out) out.textContent = n; } };
+  st.addEventListener("pointerdown", press); st.addEventListener("pointermove", e => { if (P.on) P.x = e.clientX - st.getBoundingClientRect().left; });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(k => st.addEventListener(k, release));
+  st.addEventListener("contextmenu", e => e.preventDefault());
+  addEventListener("resize", () => { fit(); if (reduce) draw(0); });
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; })).observe(st);
+  fit(); if (reduce){ b.y = -Math.min(W * .62, 700) * .02; draw(0); } else requestAnimationFrame(loop); }); }
+
+/* lab: de film van Redder. Stil in een lus; met geluid als iemand daarom vraagt. Ook de tekenfilm in de strook laadt pas in beeld. */
+function labfilm(scope){ const hero = scope.querySelector(".lab-hero"); if (!hero || hero.dataset.on) return; hero.dataset.on = "1";
+  const v = hero.querySelector(".lab-film"), play = hero.querySelector(".lab-play"), stop = hero.querySelector(".lab-stop");
+  const lus = () => { hero.classList.remove("kijk"); stop.hidden = true; v.pause(); v.src = v.dataset.src; v.loop = true; v.muted = true; v.controls = false; if (!reduce) v.play().catch(() => {}); };
+  const kijk = () => { hero.classList.add("kijk"); stop.hidden = false; hero.scrollIntoView({ block:"start" }); v.loop = false; v.src = v.dataset.vol; v.muted = false; v.controls = true; v.play().catch(() => {}); };
+  play.addEventListener("click", kijk); stop.addEventListener("click", lus); v.addEventListener("ended", () => { if (hero.classList.contains("kijk")) lus(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && hero.classList.contains("kijk")) lus(); });
+  if (!reduce){ v.src = v.dataset.src; v.play().catch(() => {}); }
+  if ("IntersectionObserver" in window){ new IntersectionObserver(es => { const z = es[0].isIntersecting; if (!z){ if (hero.classList.contains("kijk")) lus(); v.pause(); } else if (!hero.classList.contains("kijk") && !reduce && v.src) v.play().catch(() => {}); }, { threshold:.15 }).observe(hero);
+    scope.querySelectorAll("video.lab-vid").forEach(t => new IntersectionObserver((es, o) => { if (es[0].isIntersecting && !reduce){ t.src = t.dataset.src; t.play().catch(() => {}); o.disconnect(); } }, { threshold:.3 }).observe(t)); } }
+
+function init(scope){ if (TM.fx) TM.fx(scope); if (done.has(scope)) return; done.add(scope); reveal(scope); counts(scope); videos(scope); misc(scope); shots(scope); proef(scope); labfilm(scope); }
 TM.init = init;
 
 if (!TM.SPA){ init(document); return; }

@@ -146,7 +146,32 @@ vec3 tijd(vec2 p,float t){
   col=mix(col,bg,aa(box(p,vec2(.092),.03)));
   col=mix(col,ink,aa(length(p)-.014));
   return col;}
+/* 10 Redder: een frame van lichte lijnen dat blijft drijven */
+float sg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.));}
+vec2 rn(float i,float r,float t){
+  float k=floor(t*.4),f=ease(fract(t*.4)*1.8);
+  float a=h21(vec2(i,r*7.+k)),b=h21(vec2(i,r*7.+k+1.));
+  return vec2((i+r*.5)*.3,(r>.5?.15:-.03)+(mix(a,b,f)-.5)*(r>.5?.17:.05));}
+float truss(vec2 p,float t){
+  float i0=floor(p.x/.3),d=1.;
+  for(int j=0;j<3;j++){float i=i0+float(j)-1.;
+    vec2 a=rn(i,0.,t),b=rn(i,1.,t),c=rn(i+1.,0.,t),e=rn(i+1.,1.,t);
+    d=min(d,min(min(sg(p,a,b),sg(p,b,c)),min(sg(p,a,c),sg(p,b,e))));}
+  return d;}
+vec3 redder(vec2 p,float t){
+  vec3 bg=hx(9.,9.,10.),org=hx(255.,106.,0.);
+  p.x+=t*.03;
+  float wl=-.17+.012*sin(p.x*7.+t*1.1)+.007*sin(p.x*17.-t*1.7);
+  vec2 q=vec2(p.x,p.y-.014*sin(t*.9+p.x*1.5));
+  vec3 col=bg;
+  if(p.y>wl){float d=truss(q,t);col+=org*(aa(d-.0034)+.16*exp(-d*38.));}
+  else{float dep=wl-p.y;vec2 m=vec2(q.x+.018*sin(p.y*70.+t*2.2),-.34-q.y);float d=truss(m,t);
+    col+=org*(.4*aa(d-.004)+.1*exp(-d*30.))*exp(-dep*5.);
+    col+=org*.13*aa(abs(fract(dep*26.-t*.25)-.5)-.035)*exp(-dep*3.);}
+  col+=org*.55*aa(abs(p.y-wl)-.0016);
+  return col;}
 vec3 pat(int k,vec2 p,float t,float asp){
+  if(k==9)return redder(p,t);
   if(k==7)return lunos(p,t);if(k==8)return tijd(p,t);
   if(k==0)return sterrenstof(p,t);if(k==1)return lane(p,t);if(k==2)return merkkit(p,t);
   if(k==3)return fosje(p,t);if(k==4)return boek(vec2(p.x/max(asp,1.)*.8,p.y*.84),t);if(k==5)return kemari(p,t);return sticky(p,t);}
