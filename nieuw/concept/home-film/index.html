@@ -13,7 +13,8 @@ body{background:var(--bg);color:var(--fg);font-family:"Neue Montreal",system-ui,
 .st figure.on{clip-path:inset(0);z-index:2}.st figure.uit{clip-path:inset(0);z-index:1}
 .st video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
 .st figure.on video{transform:none}
-.st::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(#0a0c0e99,#0a0c0e00 24%,#0a0c0e00 46%,#0a0c0ee6)}
+.st::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(#0a0c0e99,#0a0c0e00 24%,#0a0c0e00 46%,#0a0c0ee6);transition:opacity .7s}
+body{transition:color .7s}body.licht{color:#16181a}body.licht .st::after{opacity:0}body.licht .lijst button{border-color:#16181a33}body.licht .lijst button.on{border-color:#16181a}
 header{position:fixed;z-index:5;left:0;right:0;top:env(safe-area-inset-top,0px);padding:24px max(var(--g),env(safe-area-inset-right,0px)) 0 max(var(--g),env(safe-area-inset-left,0px));display:flex;justify-content:space-between;align-items:center}
 header b{font-weight:500;font-size:20px;letter-spacing:-.03em}nav{display:flex;gap:22px}
 .hi{position:fixed;z-index:5;left:max(var(--g),env(safe-area-inset-left,0px));top:calc(92px + env(safe-area-inset-top,0px));font-size:clamp(18px,1.7vw,26px);letter-spacing:-.03em;line-height:1.1;max-width:13em}
@@ -38,10 +39,12 @@ h1 span{display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity 
 const W = [
   { n:"Redder", l:"lab · uitvinding 01", s:"De fiets die alles in een ander licht zet.", v:"video/redder-lus.mp4", p:"img/redder-film.jpg" },
   { n:"My Memory Lane", l:"mymemorylane.nl", s:"Een plek waar je verhalen, foto's en wensen bewaard blijven voor wie na je komt.", v:"video/my-memory-lane-loop.mp4", p:"img/my-memory-lane-film.jpg" },
+  { n:"Fosje", l:"fosje.com", s:"", v:"video/fosje-lus.mp4", p:"img/fosje-film.jpg", vm:"video/fosje-lus-staand.mp4", pm:"img/fosje-film-staand.jpg", licht:true },
   { n:"Kemari®", l:"2020", s:"Sticky Bandits en Vazquez samen. Veertig specialisten, één ambitie.", v:"video/kemari-loop.mp4", p:"img/kemari.jpg" },
   { n:"Sticky Bandits", l:"2017", s:"Mijn eerste bureau. Vanuit Twente hielpen we internationale merken digitaal worden.", v:"video/sticky-bandits-loop.mp4", p:"img/sticky-bandits-film.jpg" },
 ];
 const $ = id => document.getElementById(id), st = $("st"), reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const staand = matchMedia("(max-aspect-ratio:1/1)").matches; W.forEach(w => { if (staand && w.vm){ w.v = w.vm; w.p = w.pm; } });
 const figs = W.map(w => { const f = document.createElement("figure"), v = document.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "none"; v.poster = w.p; v.dataset.src = w.v; f.appendChild(v); st.appendChild(f); return f; });
 const knoppen = W.map((w, i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", w.n); b.style.backgroundImage = `url("${w.p}")`; b.addEventListener("click", () => ga(i)); $("lijst").appendChild(b); return b; });
 let cur = -1, slot = 0;
@@ -49,6 +52,7 @@ function ga(i){ i = (i + W.length) % W.length; if (i === cur || Date.now() < slo
   figs.forEach((f, k) => { f.classList.toggle("on", k === i); f.classList.toggle("uit", k === oud); const v = f.firstChild;
     if (k === i){ if (!v.src) v.src = v.dataset.src; if (!reduce) v.play().catch(() => {}); } else if (k !== oud) v.pause(); });
   setTimeout(() => figs.forEach((f, k) => { if (k !== cur){ f.classList.remove("uit"); f.firstChild.pause(); } }), 950);
+  document.body.classList.toggle("licht", !!w.licht);
   knoppen.forEach((b, k) => b.classList.toggle("on", k === i));
   const h = $("h"), s = $("s"); h.classList.add("weg"); s.classList.add("weg"); h.firstChild.textContent = w.n; s.textContent = w.s; $("nr").textContent = String(i + 1).padStart(2, "0") + " / " + String(W.length).padStart(2, "0") + " · " + w.l;
   requestAnimationFrame(() => requestAnimationFrame(() => { h.classList.remove("weg"); s.classList.remove("weg"); })); }
