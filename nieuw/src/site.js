@@ -155,6 +155,11 @@ function proef(scope){ scope.querySelectorAll('[data-proef="drijf"]').forEach(st
 
 /* lab: de film van Redder. Stil in een lus; met geluid als iemand daarom vraagt. Ook de tekenfilm in de strook laadt pas in beeld. */
 function labfilm(scope){ const hero = scope.querySelector(".lab-hero"); if (!hero || hero.dataset.on) return; hero.dataset.on = "1";
+  /* teller: hoe lang het experiment loopt */
+  const klok = hero.querySelector(".lab-klok"); if (klok){ const t0 = Date.parse(klok.dataset.sinds), p2 = n => String(n).padStart(2, "0");
+    const tik = () => { if (!klok.isConnected) return clearInterval(iv); let s = Math.max(0, Math.floor((Date.now() - t0) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400;
+      klok.textContent = d + " d " + p2(Math.floor(s / 3600)) + " u " + p2(Math.floor(s % 3600 / 60)) + " m" + (reduce ? "" : " " + p2(s % 60) + " s"); };
+    const iv = setInterval(tik, reduce ? 60000 : 1000); tik(); }
   const v = hero.querySelector(".lab-film"), play = hero.querySelector(".lab-play"), stop = hero.querySelector(".lab-stop");
   const lus = () => { hero.classList.remove("kijk"); stop.hidden = true; v.pause(); v.src = v.dataset.src; v.loop = true; v.muted = true; v.controls = false; if (!reduce) v.play().catch(() => {}); };
   const kijk = () => { hero.classList.add("kijk"); stop.hidden = false; hero.scrollIntoView({ block:"start" }); v.loop = false; v.src = v.dataset.vol; v.muted = false; v.controls = true; v.play().catch(() => {}); };

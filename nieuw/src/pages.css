@@ -362,6 +362,10 @@ html.fx .work-media,html.fx .case-hero video,html.fx .es-img,html.fx .es-hero,ht
 body:has(main:not([hidden]) .labroom){--paper:#0a0c0e;--txt:#c9c6c0;--head:#fff;--soft:#8d8a84;--line:#28272b;--fill:#ff5216;--on:#0a0c0e;color-scheme:dark}
 .labroom{--paper:#0a0c0e;--txt:#c9c6c0;--head:#fff;--soft:#8d8a84;--line:#28272b;--fill:#ff5216;--o:#ff5216;background:#0a0c0e;color:var(--txt)}
 .lab-hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#050607;color:#fff}
+body:has(main:not([hidden]) .labroom){overflow-x:clip}
+.lab-hero,.lab-rail{width:100vw;margin-left:calc(50% - 50vw)}
+.lab-hero-tx{padding-left:var(--g);padding-right:var(--g)}
+.lab-klok{font-weight:400;color:#fff;font-variant-numeric:tabular-nums;margin-left:.6em}
 .lab-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lab-hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#050607b3,#05060700 26%,#05060700 48%,#050607f2);transition:opacity .6s}
 .lab-hero-tx{position:absolute;z-index:2;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding-top:clamp(92px,13vh,150px);padding-bottom:clamp(26px,4vw,60px);pointer-events:none;transition:opacity .6s}
