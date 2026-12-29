@@ -91,7 +91,7 @@ Dit is een kopie van de Mac-map `~/Pictures/thijsmensink-site`, gelijk aan wat l
   - **De twee films ontbreken in de repository** (te groot om op te halen): `video/redder-lus.mp4` (5 MB, stil, lus) en `video/redder-film.mp4` (9,5 MB, met geluid). Ze staan wel in het privévoorbeeld. Zonder die bestanden toont het lab alleen het stilstaande beeld; zet het lab dus niet live voordat ze erbij staan.
   - Geen regels als "gemaakt met AI" bij film of beelden: Thijs wil die niet (29 dec).
   - Bovenaan loopt een teller "uitvinding 01 loopt ..." (`data-sinds` in `lab-body.html`). De startdatum 28 dec 2026 is voorlopig (datum op de ontwerptekening); vraag Thijs de echte.
-  - Rechtsonder staat een kaartje "het idee" (`details.lab-idee`): op een breed scherm open tot iemand het sluit, op een telefoon dicht.
+  - Rechtsonder staat een kaartje "het idee" (`details.lab-idee`): op een breed scherm open tot iemand het sluit, op een telefoon dicht. Tekst in de ik-vorm, in de woorden van Thijs (29 dec): hij wil het lab menselijk, geen zakelijke opsomming.
   - Nog geen link naar de Redder-site (domein nog niet gekocht, waarschijnlijk goredder.com) en geen volg-link.
 - Kleur: elk bezoek een andere uit acht (zacht, nacht, kobalt, lila, crème, perzik, roos, bos), binnen één bezoek gelijk. Lijst staat in `PALS` in `build.py`. Dit wijkt af van `docs/huisstijl-zacht.md`; Thijs wilde dit zo.
 - Interne links eindigen op een schuine streep (`/over/`), omdat Netlify `/over` anders eerst doorverwijst. De canonieke URL's in de pagina's staan nog zonder streep, zoals op de oude site.
