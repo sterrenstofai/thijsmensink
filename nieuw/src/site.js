@@ -114,15 +114,19 @@ function proef(scope){ scope.querySelectorAll('[data-proef="drijf"]').forEach(st
   const wave = (x, t) => { let y = 7 * Math.sin(x * .011 + t * 1.1) + 4 * Math.sin(x * .027 - t * 1.7);
     for (const r of rip){ const age = t - r.t, d = Math.abs(x - r.x) - age * 260; if (age < 3) y += r.f * 26 * Math.exp(-age * 1.5) * Math.exp(-d * d / 9000) * Math.cos(d * .05); } return y; };
   /* de fiets als lijntekening, naar blad 1 (lage instap): maten in millimeters, achteras op 0,0 */
-  const frame = (L, h, lit) => { const k = L / 1938, X = x => (x - 620) * k, Y = y => (y + 330) * k; g.lineWidth = Math.max(1.2, L / 520);
-    g.strokeStyle = "#efece5"; g.shadowBlur = 0; g.beginPath();
+  const frame = (L, h, al) => { const k = L / 1938, X = x => (x - 620) * k, Y = y => (y + 330) * k; g.lineWidth = Math.max(1.2, L / 520);
+    g.globalAlpha = al; g.strokeStyle = "#efece5"; g.shadowBlur = 0; g.beginPath();
     g.moveTo(X(345), Y(0)); g.arc(X(0), Y(0), 345 * k, 0, 6.2832); g.moveTo(X(1580), Y(0)); g.arc(X(1235), Y(0), 345 * k, 0, 6.2832);
     g.moveTo(X(0), Y(0)); g.lineTo(X(430), Y(-60)); g.moveTo(X(1235), Y(0)); g.lineTo(X(1010), Y(-430)); g.lineTo(X(820), Y(-770)); g.moveTo(X(730), Y(-790)); g.lineTo(X(880), Y(-760));
     g.moveTo(X(150), Y(-610)); g.lineTo(X(150), Y(-470)); g.stroke();
     g.strokeStyle = "#ff5216"; g.lineWidth = Math.max(4, L / 110); g.beginPath(); g.moveTo(X(120), Y(-640)); g.lineTo(X(360), Y(-628)); g.stroke();
     /* vijf lijnen van licht in het frame */
-    g.lineWidth = Math.max(1.6, L / 330); if (lit){ g.shadowColor = "#ff5216"; g.shadowBlur = 16; }
-    for (let i = 0; i < 5; i++){ const o = (i - 2) * 26; g.beginPath(); g.moveTo(X(170), Y(-520 + o)); g.bezierCurveTo(X(330), Y(-500 + o), X(380), Y(-120 + o), X(620), Y(-120 + o)); g.bezierCurveTo(X(860), Y(-120 + o), X(860), Y(-470 + o), X(1000), Y(-500 + o)); g.stroke(); }
+    const lw = Math.max(1.6, L / 330), lijnen = () => { for (let i = 0; i < 5; i++){ const o = (i - 2) * 26; g.beginPath(); g.moveTo(X(170), Y(-520 + o)); g.bezierCurveTo(X(330), Y(-500 + o), X(380), Y(-120 + o), X(620), Y(-120 + o)); g.bezierCurveTo(X(860), Y(-120 + o), X(860), Y(-470 + o), X(1000), Y(-500 + o)); g.stroke(); } };
+    g.globalCompositeOperation = "lighter"; g.shadowColor = "#ff5216";
+    g.globalAlpha = .3; g.lineWidth = lw * 3.4; g.shadowBlur = 40; lijnen();
+    g.globalAlpha = 1; g.lineWidth = lw; g.shadowBlur = 18; lijnen();
+    g.strokeStyle = "#ffd2b8"; g.globalAlpha = .85; g.lineWidth = lw * .45; g.shadowBlur = 0; lijnen();
+    g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
     g.shadowBlur = 0; };
   let last = 0;
   const draw = now => { const t = now / 1000, dt = Math.min(.033, last ? t - last : .016); last = t;
@@ -134,12 +138,17 @@ function proef(scope){ scope.querySelectorAll('[data-proef="drijf"]').forEach(st
     while (rip.length && t - rip[0].t > 3) rip.shift();
     g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = "round";
     const path = () => { g.beginPath(); g.moveTo(0, wl + wave(0, t)); for (let x = 12; x <= W + 12; x += 12) g.lineTo(x, wl + wave(x, t)); };
-    const body = (alpha, lit) => { g.save(); g.translate(cx, wl + b.y); g.rotate(b.a); g.globalAlpha = alpha; frame(L, h, lit); g.restore(); };
+    const body = alpha => { g.save(); g.translate(cx, wl + b.y); g.rotate(b.a); frame(L, h, alpha); g.restore(); };
+    /* het licht: een gloed om het frame, sterker als hij onder water gaat, en een weerschijn op het water */
+    const puls = reduce ? 1 : .88 + .12 * Math.sin(t * 1.7), diep = Math.max(0, Math.min(1, (b.y - rest) / (h * 1.2)));
+    const gloed = (y, r, a, sy) => { g.save(); g.translate(cx, y); g.scale(1, sy); const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, "rgba(255,82,22," + a + ")"); q.addColorStop(.45, "rgba(255,82,22," + a * .32 + ")"); q.addColorStop(1, "rgba(255,82,22,0)"); g.fillStyle = q; g.globalCompositeOperation = "lighter"; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); };
+    gloed(wl + b.y, L * .78, (.3 + .22 * diep) * puls, .8);
     /* boven water: helder */
-    g.save(); path(); g.lineTo(W, 0); g.lineTo(0, 0); g.closePath(); g.clip(); body(1, false); g.restore();
+    g.save(); path(); g.lineTo(W, 0); g.lineTo(0, 0); g.closePath(); g.clip(); body(1); g.restore();
     /* onder water: gedimd */
-    g.save(); path(); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.clip(); body(.75, true);
-    for (let i = 1; i < 16; i++){ const dy = i * i * 1.6 + i * 8; if (wl + dy > H) break; g.globalAlpha = .22 * Math.exp(-i * .16); g.strokeStyle = "#ff5216"; g.lineWidth = 1; g.beginPath();
+    g.save(); path(); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.clip(); gloed(wl + h * .5 + b.y * .5, L * .6, (.2 + .2 * diep) * puls, 1.9); body(.75);
+    const band = g.createLinearGradient(cx - L * .6, 0, cx + L * .6, 0); band.addColorStop(0, "rgba(255,82,22,.16)"); band.addColorStop(.5, "rgba(255,140,90,1)"); band.addColorStop(1, "rgba(255,82,22,.16)");
+    for (let i = 1; i < 16; i++){ const dy = i * i * 1.6 + i * 8; if (wl + dy > H) break; g.globalAlpha = .5 * Math.exp(-i * .16) * puls; g.strokeStyle = band; g.lineWidth = 1.2; g.beginPath();
       for (let x = 0; x <= W + 12; x += 12){ const y = wl + dy + wave(x + i * 40, t + i * .3) * (1 - i / 22); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
     g.restore();
     g.globalAlpha = .9; g.strokeStyle = "#ff5216"; g.lineWidth = 1.5; path(); g.stroke(); g.globalAlpha = 1; };
