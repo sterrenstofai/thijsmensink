@@ -1,0 +1,60 @@
+<title>Homepage met film</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+@font-face{font-family:"Neue Montreal";src:url("fonts/NeueMontreal-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Neue Montreal";src:url("fonts/NeueMontreal-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+:root{color-scheme:dark;--g:clamp(18px,2.8vw,40px);--bg:#0a0c0e;--fg:#fff}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:"Neue Montreal",system-ui,sans-serif;font-size:16px;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.st{position:fixed;inset:0;overflow:hidden}
+.st figure{position:absolute;inset:0;clip-path:inset(100% 0 0 0);transition:clip-path .9s cubic-bezier(.7,0,.2,1);z-index:1}
+.st figure.on{clip-path:inset(0);z-index:2}.st figure.uit{clip-path:inset(0);z-index:1}
+.st video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.st figure.on video{transform:none}
+.st::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(#0a0c0e99,#0a0c0e00 24%,#0a0c0e00 46%,#0a0c0ee6)}
+header{position:fixed;z-index:5;left:0;right:0;top:env(safe-area-inset-top,0px);padding:24px max(var(--g),env(safe-area-inset-right,0px)) 0 max(var(--g),env(safe-area-inset-left,0px));display:flex;justify-content:space-between;align-items:center}
+header b{font-weight:500;font-size:20px;letter-spacing:-.03em}nav{display:flex;gap:22px}
+.hi{position:fixed;z-index:5;left:max(var(--g),env(safe-area-inset-left,0px));top:calc(92px + env(safe-area-inset-top,0px));font-size:clamp(18px,1.7vw,26px);letter-spacing:-.03em;line-height:1.1;max-width:13em}
+.nr{position:fixed;z-index:5;right:max(var(--g),env(safe-area-inset-right,0px));top:calc(96px + env(safe-area-inset-top,0px))}
+.tx{position:fixed;z-index:5;left:max(var(--g),env(safe-area-inset-left,0px));right:max(var(--g),env(safe-area-inset-right,0px));bottom:calc(var(--g) + env(safe-area-inset-bottom,0px));pointer-events:none}
+h1{font-weight:500;font-size:clamp(60px,14.5vw,290px);line-height:.8;letter-spacing:-.065em;margin-left:-.04em;overflow:hidden;padding:.06em .04em .1em;margin-bottom:-.06em}
+h1 span{display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .4s}h1.weg span{transform:translateY(105%);opacity:0;transition:none}
+.tx p{margin-top:14px;font-size:clamp(17px,1.7vw,28px);letter-spacing:-.03em;line-height:1.15;max-width:22em;transition:opacity .5s .2s}.tx p.weg{opacity:0;transition:none}
+.lijst{position:fixed;z-index:6;right:max(var(--g),env(safe-area-inset-right,0px));bottom:calc(var(--g) + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:flex-end}
+.lijst button{display:block;width:74px;aspect-ratio:4/5;padding:0;border-radius:6px;overflow:hidden;opacity:.55;background:#222 center/cover;border:1px solid #fff3;cursor:pointer;transition:width .4s,opacity .4s,border-color .4s}
+.lijst button.on{opacity:1;width:96px;border-color:#fff}
+@media (max-width:700px){nav{display:none}.nr{display:none}.hi{top:calc(78px + env(safe-area-inset-top,0px))}.tx{bottom:calc(var(--g) + 96px + env(safe-area-inset-bottom,0px))}.lijst{left:max(var(--g),env(safe-area-inset-left,0px));right:auto}.lijst button{width:50px}.lijst button.on{width:64px}}
+@media (prefers-reduced-motion:reduce){.st figure,.st video,h1 span{transition:none}}
+</style>
+<div class="st" id="st"></div>
+<header><b>ThysMensink</b><nav class="mono"><span>werk</span><span>lab</span><span>essays</span><span>over</span><span>spreker</span><span>boek</span><span>inspiratie</span><span>contact</span></nav></header>
+<p class="hi">Hi, ik ben Thijs. Ik help bedrijven voorop te lopen.</p>
+<p class="nr mono" id="nr"></p>
+<div class="tx"><h1 id="h"><span></span></h1><p id="s"></p></div>
+<div class="lijst" id="lijst"></div>
+<script>
+const W = [
+  { n:"Redder", l:"lab · uitvinding 01", s:"De fiets die alles in een ander licht zet.", v:"video/redder-lus.mp4", p:"img/redder-film.jpg" },
+  { n:"My Memory Lane", l:"mymemorylane.nl", s:"Een plek waar je verhalen, foto's en wensen bewaard blijven voor wie na je komt.", v:"video/my-memory-lane-loop.mp4", p:"img/my-memory-lane-film.jpg" },
+  { n:"Kemari®", l:"2020", s:"Sticky Bandits en Vazquez samen. Veertig specialisten, één ambitie.", v:"video/kemari-loop.mp4", p:"img/kemari.jpg" },
+  { n:"Sticky Bandits", l:"2017", s:"Mijn eerste bureau. Vanuit Twente hielpen we internationale merken digitaal worden.", v:"video/sticky-bandits-loop.mp4", p:"img/sticky-bandits-film.jpg" },
+];
+const $ = id => document.getElementById(id), st = $("st"), reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const figs = W.map(w => { const f = document.createElement("figure"), v = document.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "none"; v.poster = w.p; v.dataset.src = w.v; f.appendChild(v); st.appendChild(f); return f; });
+const knoppen = W.map((w, i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", w.n); b.style.backgroundImage = `url("${w.p}")`; b.addEventListener("click", () => ga(i)); $("lijst").appendChild(b); return b; });
+let cur = -1, slot = 0;
+function ga(i){ i = (i + W.length) % W.length; if (i === cur || Date.now() < slot) return; slot = Date.now() + 700; const oud = cur; cur = i; const w = W[i];
+  figs.forEach((f, k) => { f.classList.toggle("on", k === i); f.classList.toggle("uit", k === oud); const v = f.firstChild;
+    if (k === i){ if (!v.src) v.src = v.dataset.src; if (!reduce) v.play().catch(() => {}); } else if (k !== oud) v.pause(); });
+  setTimeout(() => figs.forEach((f, k) => { if (k !== cur){ f.classList.remove("uit"); f.firstChild.pause(); } }), 950);
+  knoppen.forEach((b, k) => b.classList.toggle("on", k === i));
+  const h = $("h"), s = $("s"); h.classList.add("weg"); s.classList.add("weg"); h.firstChild.textContent = w.n; s.textContent = w.s; $("nr").textContent = String(i + 1).padStart(2, "0") + " / " + String(W.length).padStart(2, "0") + " · " + w.l;
+  requestAnimationFrame(() => requestAnimationFrame(() => { h.classList.remove("weg"); s.classList.remove("weg"); })); }
+let acc = 0; addEventListener("wheel", e => { acc += e.deltaY; if (Math.abs(acc) > 60){ ga(cur + Math.sign(acc)); acc = 0; } }, { passive:true });
+addEventListener("keydown", e => { if (["ArrowDown", "ArrowRight", " ", "PageDown"].includes(e.key)) ga(cur + 1); if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) ga(cur - 1); });
+let ty = null, tx0 = 0; addEventListener("touchstart", e => { ty = e.touches[0].clientY; tx0 = e.touches[0].clientX; }, { passive:true });
+addEventListener("touchend", e => { if (ty === null) return; const dy = e.changedTouches[0].clientY - ty, dx = e.changedTouches[0].clientX - tx0, d = Math.abs(dy) > Math.abs(dx) ? dy : dx; if (Math.abs(d) > 40) ga(cur + (d < 0 ? 1 : -1)); ty = null; }, { passive:true });
+ga(0);
+</script>
