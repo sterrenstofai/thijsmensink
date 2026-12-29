@@ -172,7 +172,7 @@ function labfilm(scope){ const hero = scope.querySelector(".lab-hero"); if (!her
     addEventListener("keydown", e => { if (e.key === "Escape" && idee.open) idee.open = false; }); }
   /* teller: hoe lang het experiment loopt */
   const klok = hero.querySelector(".lab-klok"); if (klok){ const t0 = Date.parse(klok.dataset.sinds), p2 = n => String(n).padStart(2, "0");
-    const tik = () => { if (!klok.isConnected) return clearInterval(iv); let s = Math.max(0, Math.floor((Date.now() - t0) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400;
+    const tik = () => { if (!klok.isConnected) return clearInterval(iv); const nu = Date.now(), woord = hero.querySelector(".lab-woord"); if (woord) woord.textContent = nu < t0 ? "start over" : "loopt"; let s = Math.floor(Math.abs(nu - t0) / 1000); const d = Math.floor(s / 86400); s -= d * 86400;
       klok.textContent = d + " d " + p2(Math.floor(s / 3600)) + " u " + p2(Math.floor(s % 3600 / 60)) + " m" + (reduce ? "" : " " + p2(s % 60) + " s"); };
     const iv = setInterval(tik, reduce ? 60000 : 1000); tik(); }
   const v = hero.querySelector(".lab-film"), play = hero.querySelector(".lab-play"), stop = hero.querySelector(".lab-stop");

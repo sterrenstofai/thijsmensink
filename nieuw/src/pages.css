@@ -397,6 +397,8 @@ body:has(main:not([hidden]) .labroom){overflow-x:clip}
 @media (prefers-reduced-motion:reduce){.lab-idee-b{animation:none}}
 .pg .lab-idee-b p{margin:0;font-size:.95rem;line-height:1.35}.pg .lab-idee-b .lab-idee-h{font-size:1.3rem;line-height:1.12;letter-spacing:-.035em;color:#fff}
 .pg .lab-idee-b p+p{margin-top:10px}
+.pg .lab-idee-b p a{color:#fff;text-decoration:underline;text-decoration-color:#ff5216;text-underline-offset:.18em}.pg .lab-idee-b p a:hover{color:#ff5216}
+.lab-woord{font-style:normal}
 .pg .lab-idee-b .lab-idee-wie{display:flex;align-items:center;gap:10px;margin-top:16px;color:#fff}.lab-idee-wie img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 .lab-licht{position:relative;height:100svh;min-height:520px;overflow:hidden;background:#050607;color:#fff}
 .lab-licht img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 50%}
