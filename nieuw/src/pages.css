@@ -390,6 +390,9 @@ body:has(main:not([hidden]) .labroom){overflow-x:clip}
 .lab-idee summary::-webkit-details-marker{display:none}
 .lab-idee summary i{position:relative;width:10px;height:10px}.lab-idee summary i::before,.lab-idee summary i::after{content:"";position:absolute;left:0;top:4.5px;width:10px;height:1px;background:currentColor;transition:transform .25s}.lab-idee summary i::after{transform:rotate(90deg)}.lab-idee[open] summary i::after{transform:none}
 .lab-idee-b{width:100%;padding:20px 20px 18px;border:1px solid #ffffff24;border-radius:14px;background:#0a0c0ecc;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#c9c6c0;box-shadow:0 20px 60px -20px #000;animation:labidee .35s cubic-bezier(.2,.7,.2,1)}
+.lab-idee-b{position:relative}.pg .lab-idee-b .lab-idee-h{padding-right:34px}
+.lab-idee-x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;transition:background .2s}.lab-idee-x:hover{background:#ffffff1f}
+.lab-idee-x::before,.lab-idee-x::after{content:"";position:absolute;left:12px;top:19.5px;width:16px;height:1px;background:currentColor;transform:rotate(45deg)}.lab-idee-x::after{transform:rotate(-45deg)}
 @keyframes labidee{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.lab-idee-b{animation:none}}
 .pg .lab-idee-b p{margin:0;font-size:.95rem;line-height:1.35}.pg .lab-idee-b .lab-idee-h{font-size:1.3rem;line-height:1.12;letter-spacing:-.035em;color:#fff}

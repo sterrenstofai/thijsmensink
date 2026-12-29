@@ -158,6 +158,7 @@ function labfilm(scope){ const hero = scope.querySelector(".lab-hero"); if (!her
   /* het idee: op een breed scherm staat het kaartje open tot iemand het sluit */
   const idee = scope.querySelector(".lab-idee"); if (idee){ let dicht = false; try { dicht = sessionStorage.getItem("lab-idee") === "0"; } catch (e) {}
     if (!dicht && matchMedia("(min-width:861px)").matches) setTimeout(() => { idee.open = true; }, 1400);
+    idee.querySelector(".lab-idee-x").addEventListener("click", () => { idee.open = false; });
     idee.addEventListener("toggle", () => { try { sessionStorage.setItem("lab-idee", idee.open ? "1" : "0"); } catch (e) {} });
     addEventListener("keydown", e => { if (e.key === "Escape" && idee.open) idee.open = false; }); }
   /* teller: hoe lang het experiment loopt */
